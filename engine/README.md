@@ -15,6 +15,8 @@
 - bars: top, rows[{icon,label,value}], win (index), prefix, suffix
 - flood: n, unit, icons[], value, sub
 - question: top, big, icons[], cta
+- sky: Christmas night, flying sleigh. top, value or big, sub (value accepts div, suffix, decimals)
+- receipt: top, rows [[label, amount]], total
 Themes: red green blue purple orange teal night pink gold. Icons are emoji, or "GOLDRING". Top-level: snow, bells, bpm, seed.
 Add new scene types when a topic needs them. Change the look between videos so they don't feel templated.
 

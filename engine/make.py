@@ -55,6 +55,12 @@ for i,(s,sc) in enumerate(zip(sb['scenes'],scenes)):
     if s['type']=='items' and s.get('value') is not None:
         at=a+s.get('priceAt',.42)*dd;ding(at+.05)
         for j in range(10):add(sfx,at+j*.055,tone(1500+j*90,.03,k=80),.1)
+    if s['type']=='sky':
+        for j in range(int(dd/.16)):add(sfx,a+j*.16,tone(2093 if j%2 else 2637,.14,k=22,h=(1,.4)),.07)
+    if s['type']=='receipt':
+        step=dd*.55/(len(s['rows'])+1)
+        for j in range(len(s['rows'])):ding(a+.3+j*step,.2)
+        add(sfx,a+.3+len(s['rows'])*step,kick(),1.0);add(sfx,a+.3+len(s['rows'])*step,noise(.8,5),.35)
     if s['type'] in('number','flood'):
         cf=s.get('countFor',dd*(.6 if s['type']=='number' else .62))
         for j in range(int(cf/.06)):add(sfx,a+j*.06,tone(700+j*18,.03,k=90),.13)

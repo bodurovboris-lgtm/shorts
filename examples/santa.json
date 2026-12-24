@@ -1,0 +1,13 @@
+{"snow":true,"bells":true,"total":"SANTA'S BILL:","totalDiv":1000000000,"totalSuffix":"B","seed":25,"scenes":[
+{"type":"sky","top":"BEING SANTA COSTS","value":65000000000,"div":1000000000,"suffix":" BILLION","sub":"for ONE night (our estimate)","say":"Being Santa for one night would cost you sixty-five billion dollars."},
+{"type":"number","theme":"red","top":"FIRST: THE KIDS","value":2.4,"prefix":"","decimals":1,"sub":"BILLION CHILDREN","icons":["🎁","🧸","🚂"],"countFor":1.4,"say":"There are about two point four billion children on Earth."},
+{"type":"items","theme":"green","badge":"THE PRESENTS","title":"$20 PER CHILD","count":24,"icons":["🎁","🧸","🚂","⚽"],"value":48000000000,"div":1000000000,"suffix":" BILLION","priceAt":0.38,"say":"Give each one a twenty dollar present: forty-eight billion dollars."},
+{"type":"number","theme":"teal","top":"WHO MAKES THE TOYS?","value":330000,"prefix":"","sub":"ELVES NEEDED","icons":["🧝","🔨","🧸"],"countFor":1.6,"say":"To build that many toys, you'd need three hundred and thirty thousand elves."},
+{"type":"items","theme":"purple","badge":"PAYDAY","title":"ELVES AT $15 AN HOUR","count":30,"icons":["🧝"],"value":14400000000,"div":1000000000,"suffix":" BILLION","decimals":1,"priceAt":0.45,"note":"one full year of work","say":"Pay them fifteen dollars an hour, and that's over fourteen billion."},
+{"type":"items","theme":"orange","badge":"WRAPPING PAPER","title":"ALMOST LUXEMBOURG","count":1,"icons":["🗺️"],"value":2400000000,"div":1000000000,"suffix":" BILLION","decimals":1,"priceAt":0.55,"note":"2,400 km² of paper","say":"The wrapping paper could cover almost all of Luxembourg: two point four billion."},
+{"type":"items","theme":"blue","badge":"THE TEAM","title":"9 REINDEER","count":9,"icons":["🦌"],"say":"Food for nine reindeer? Basically free."},
+{"type":"sky","top":"THE DELIVERY","big":"7,000 HOMES","sub":"every second, for 31 hours","rate":3.2,"sleighY":720,"say":"But you'd have to visit seven thousand homes every single second."},
+{"type":"receipt","theme":"red","top":"SANTA'S RECEIPT","rows":[["PRESENTS","$48.0 B"],["ELF WAGES","$14.4 B"],["WRAPPING","$2.4 B"],["REINDEER FOOD","$0.00"],["THANK YOU","1 🍪"]],"total":"TOTAL: $64.8 BILLION","hold":0.5,"say":"The total bill: about sixty-five billion dollars."},
+{"type":"number","theme":"night","top":"AT $1,000 A DAY, YOU NEED","value":177000,"prefix":"","sub":"YEARS","icons":["💵","⏳","🎅"],"countFor":2.2,"hold":0.4,"say":"Even earning a thousand dollars a day, you'd need a hundred and seventy-seven thousand years."},
+{"type":"question","theme":"red","top":"WOULD YOU","big":"TAKE THE JOB?","icons":["🎅","🦌","🧝","🎁"],"cta":"YES or NO 👇","hold":0.35,"say":"So, would you take the job?"}
+]}
