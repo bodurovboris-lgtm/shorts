@@ -1,0 +1,15 @@
+{"snow":true,"bells":true,"total":"TOTAL:","seed":12,"scenes":[
+{"type":"hook","theme":"red","top":"THIS SONG COSTS","value":52983,"prefix":"$","icons":["🎁","🎄","GOLDRING","🦢","🥁"],"say":"This Christmas song would cost you fifty-three thousand dollars."},
+{"type":"items","theme":"green","badge":"DAY 1","title":"A PARTRIDGE","count":1,"icons":["🐦"],"value":430,"note":"+ the pear tree 🍐","say":"A partridge in a pear tree? Four hundred and thirty dollars."},
+{"type":"items","theme":"teal","badge":"DAYS 2–4","title":"9 BIRDS","count":9,"icons":["🕊️","🕊️","🐔","🐔","🐔","🐦","🐦","🐦","🐦"],"value":1710,"say":"Doves, French hens, calling birds: about seventeen hundred."},
+{"type":"items","theme":"gold","badge":"DAY 5","title":"GOLD RINGS","count":5,"icons":["GOLDRING"],"value":1650,"say":"Five gold rings: sixteen hundred and fifty."},
+{"type":"items","theme":"blue","badge":"DAY 6","title":"GEESE","count":6,"icons":["🦆"],"value":930,"say":"Six geese: nine hundred and thirty."},
+{"type":"items","theme":"purple","badge":"DAY 7","title":"SWANS","count":7,"icons":["🦢"],"value":13388,"say":"But seven swans? Over thirteen thousand!"},
+{"type":"items","theme":"orange","badge":"DAY 8","title":"MAIDS MILKING","count":8,"icons":["🐄"],"value":156,"note":"all eight together","say":"Eight maids milking cost just a hundred and fifty-six."},
+{"type":"items","theme":"pink","badge":"DAY 9","title":"LADIES DANCING","count":9,"icons":["💃"],"value":9193,"say":"Nine ladies dancing: over nine thousand."},
+{"type":"items","theme":"red","badge":"DAY 10","title":"LORDS LEAPING","count":10,"icons":["🤸"],"value":17000,"note":"THE MOST EXPENSIVE","say":"Ten lords leaping are the priciest: seventeen thousand!"},
+{"type":"items","theme":"blue","badge":"DAYS 11–12","title":"PIPERS + DRUMMERS","count":12,"icons":["🎺","🥁"],"value":8526,"say":"Pipers and drummers add eight and a half thousand."},
+{"type":"number","theme":"green","top":"GRAND TOTAL","value":52983,"sub":"in 2026","icons":["🎁","🎄","⭐"],"say":"Grand total: fifty-two thousand, nine hundred and eighty-three."},
+{"type":"flood","theme":"night","n":364,"unit":"GIFTS","icons":["🎁","🎁","🐔","🎁","GOLDRING","🦢","🎁","🥁"],"value":223603,"sub":"if you buy every repeat","hold":0.7,"say":"Buy every repeat in the song, and that's three hundred and sixty-four gifts: over two hundred and twenty thousand dollars."},
+{"type":"question","theme":"red","top":"WHICH GIFT","big":"GOES BACK FIRST?","icons":["🐄","🦢","GOLDRING","🤸","🥁"],"hold":0.35,"say":"So which gift would you return first?"}
+]}
