@@ -28,5 +28,7 @@ Add new scene types when a topic needs them. Change the look between videos so t
   privacy_status private, made_for_kids false, publish_at today 12:00 (slot 1) and 19:00 (slot 2) Europe/Sofia with the correct UTC offset.
   If that time has passed, leave the video private with no publish_at and say so.
 - Title under 80 characters. Description: 2 sentences, sources, "AI voice.", 4-5 hashtags including #Shorts.
+- Windsor's free plan allows 1 YouTube upload a day (resets midnight Pacific). If an upload is refused for the limit,
+  don't retry or work around it: send that video to the user with its title and description to upload by hand.
 - Add one line per video to published.md (date, title, YouTube URL), commit, push.
 - If anything fails, don't use another host or account: send the user the video files and say what failed.
