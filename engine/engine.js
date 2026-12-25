@@ -173,7 +173,7 @@ function captions(t){
 }
 function drawScene(i,t){
   const s=SB.scenes[i],sc=TL.scenes[i],u=t-sc.start,d=sc.end-sc.start;
-  if(s.type==='sky')night(t,u,s);else{background(s.theme||'night',t,u);if(SB.snow)snow(t)}
+  if(s.type==='sky')night(t,u,s);else if(SB.cosmos)cosmos(t,s.tint);else{background(s.theme||'night',t,u);if(SB.snow)snow(t)}
   g.save();const z=1+.045*u/d+.09*Math.exp(-u*10);g.translate(W/2,H*.45);g.scale(z,z);g.translate(-W/2,-H*.45);
   SCENES[s.type](s,u,t,d);g.restore();
 }
@@ -188,7 +188,8 @@ function draw(t){
   let i=TL.scenes.findIndex(s=>t<s.end);if(i<0)i=TL.scenes.length-1;
   drawScene(i,t);runningTotal(i,t);
   const u=t-TL.scenes[i].start; /* diagonal wipe on each cut */
-  if(i>0&&u<.22){const k=outC(u/.22);g.save();g.translate(W/2,H/2);g.rotate(-.35);g.fillStyle='#fff';g.fillRect(-1500,lerp(-500,1700,k),3000,420*(1-k));g.fillStyle='#ffd23f';g.fillRect(-1500,lerp(-900,1400,k),3000,260*(1-k));g.restore()}
+  if(i>0&&SB.wipe==='hex')hexWipe(u);
+  else if(i>0&&u<.22){const k=outC(u/.22);g.save();g.translate(W/2,H/2);g.rotate(-.35);g.fillStyle='#fff';g.fillRect(-1500,lerp(-500,1700,k),3000,420*(1-k));g.fillStyle='#ffd23f';g.fillRect(-1500,lerp(-900,1400,k),3000,260*(1-k));g.restore()}
   captions(t);
   g.fillStyle='rgba(255,255,255,.9)';g.fillRect(0,0,W*t/TL.duration,10);
   const left=TL.duration-t;if(left<.25){g.save();g.globalAlpha=1-left/.25;const keep=t;drawScene(0,0.001+ (.25-left)*.01);g.restore()}

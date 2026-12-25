@@ -1,0 +1,13 @@
+{"cosmos":true,"wipe":"hex","bpm":110,"seed":2,"scenes":[
+{"type":"hero","tint":"indigo","top":"$10 BILLION","badge":"TURNS 5 TODAY 🎂","say":"This ten billion dollar telescope turns five years old today."},
+{"type":"launch","tint":"blue","badge":"DEC 25, 2021","sub":"launch day, folded up tight","say":"It blasted off on Christmas Day, folded up inside a rocket."},
+{"type":"risk","tint":"ember","value":344,"sub":"SINGLE POINTS OF FAILURE","stamp":"NO REPAIR CREW","say":"Three hundred and forty-four single failures could have killed it, and nobody could fly out to fix it."},
+{"type":"unfold","tint":"violet","top":"IT UNFOLDED","badge":"18 GOLD MIRRORS · 6.5 m WIDE","say":"But eighteen golden mirrors unfolded into one giant eye."},
+{"type":"scale","tint":"teal","top":"48 g","sub":"of gold on the whole mirror","badge":"≈ ONE GOLF BALL","say":"And all that gold weighs about as much as a golf ball."},
+{"type":"shield","tint":"indigo","top":"THE SUNSHIELD","sub":"5 thin layers, about 21 × 14 m","badge":"TENNIS COURT SIZE","say":"A sunshield the size of a tennis court splits it into two worlds."},
+{"type":"temps","hot":110,"cold":-237,"say":"One side gets hotter than boiling water. The other drops to minus two hundred and thirty-seven Celsius."},
+{"type":"trip","tint":"blue","value":1500000,"sub":"from Earth","badge":"4× FARTHER THAN THE MOON","say":"It works one and a half million kilometres away, about four times farther than the Moon."},
+{"type":"deep","tint":"ember","top":"LOOKING BACK IN TIME","value":"280 MILLION","sub":"years after the Big Bang","hold":0.4,"say":"And it has seen a galaxy just two hundred and eighty million years after the Big Bang."},
+{"type":"birthday","tint":"violet","top":"HAPPY BIRTHDAY","big":"WEBB!","min":2.2,"say":"So happy fifth birthday, Webb."},
+{"type":"question","tint":"indigo","top":"WHERE WOULD","big":"YOU POINT IT?","icons":["🪐","🌌","👽","🌕"],"cta":"COMMENT 👇","hold":0.45,"say":"Now, where would you point it?"}
+]}

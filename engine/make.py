@@ -65,6 +65,31 @@ for i,(s,sc) in enumerate(zip(sb['scenes'],scenes)):
         cf=s.get('countFor',dd*(.6 if s['type']=='number' else .62))
         for j in range(int(cf/.06)):add(sfx,a+j*.06,tone(700+j*18,.03,k=90),.13)
         ding(a+cf,.42);add(sfx,a+cf,kick(),1.0);add(sfx,a+cf,noise(.8,5),.35)
+    if s['type']=='launch':
+        n_=int(dd*SR);r=np.convolve(rng.standard_normal(n_),np.ones(60)/60,'same');add(sfx,a,r*np.minimum(1,np.arange(n_)/(.3*SR))*np.linspace(1,.2,n_),3.0)
+    if s['type']=='unfold':
+        for j in range(18):add(sfx,a+dd*.45*j/18+.1,tone(660*2**(j/18),.08,k=35),.2)
+        add(sfx,a+dd*.42,whoosh(),.6);ding(a+dd*.42+.55,.35)
+    if s['type']=='risk':
+        for j in range(int(min(2.2,dd*.5)/.07)):add(sfx,a+j*.07,tone(900+j*14,.03,k=90),.11)
+        add(sfx,a+dd*.66,kick(),1.2);add(sfx,a+dd*.66,noise(.5,8),.4)
+    if s['type']=='scale':
+        for j in range(2):add(sfx,a+.3+j*.25,kick(),.8)
+        ding(a+dd*.55,.3)
+    if s['type']=='shield':
+        add(sfx,a+.55,whoosh(),.8);ding(a+dd*.62,.25)
+    if s['type']=='temps':
+        for j in range(10):add(sfx,a+j*.11,tone(500+j*80,.05,k=50),.14);add(sfx,a+dd*.47+j*.1,tone(1500-j*100,.05,k=50),.14)
+    if s['type']=='trip':
+        for j in range(16):add(sfx,a+.15+dd*.6*j/16,tone(440*2**(j/16),.07,k=40),.13)
+        ding(a+.15+dd*.6,.35)
+    if s['type']=='deep':
+        add(sfx,a,whoosh(),.8);add(sfx,a+dd*.2,whoosh(),.6);ding(a+dd*.55,.4);add(sfx,a+dd*.55,kick(),1.0)
+    if s['type']=='birthday':
+        for j in range(5):ding(a+.3+j*.13,.16)
+        add(sfx,a+.6,noise(.6,6),.3);add(sfx,a+.95,noise(.6,6),.3)
+    if s['type']=='hero':
+        ding(a+.55,.35);add(sfx,a+.55,noise(.6,6),.3)
 for a,v in voice:add(vo,a,v/max(1e-6,np.abs(v).max()),.9)
 e=np.abs(vo);w=int(.12*SR);e=np.convolve(e,np.ones(w)/w,'same');duck=1-.55*np.clip(e*9,0,1)
 mix=(vo+music*duck*.42+sfx*.5)[:N];mix/=max(1,np.abs(mix).max()/.95)

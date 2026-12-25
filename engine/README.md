@@ -17,6 +17,8 @@
 - question: top, big, icons[], cta
 - sky: Christmas night, flying sleigh. top, value or big, sub (value accepts div, suffix, decimals)
 - receipt: top, rows [[label, amount]], total
+- Space set (engine/space.js, see examples/space.json): hero, launch, risk, unfold, scale, shield, temps, trip, deep, birthday.
+  Top-level "cosmos":true gives a starfield background (scene "tint": blue violet teal ember indigo); "wipe":"hex" changes the cut.
 Themes: red green blue purple orange teal night pink gold. Icons are emoji, or "GOLDRING". Top-level: snow, bells, bpm, seed.
 Add new scene types when a topic needs them. Change the look between videos so they don't feel templated.
 
