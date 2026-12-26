@@ -19,6 +19,10 @@
 - receipt: top, rows [[label, amount]], total
 - Space set (engine/space.js, see examples/space.json): hero, launch, risk, unfold, scale, shield, temps, trip, deep, birthday.
   Top-level "cosmos":true gives a starfield background (scene "tint": blue violet teal ember indigo); "wipe":"hex" changes the cut.
+- Returns set (engine/returns.js, see examples/returns.json): "backdrop":"kraft", "wipe":"tape".
+- Eclipse set (engine/eclipse.js, see examples/eclipse.json): "backdrop":"eclipse", "wipe":"iris".
+- Any scene can add sound cues: "sfx":[["ding",0.5],["boom",0.6],["whoosh",0.3],["ticks",0.1,12,0.5]] (position = fraction of scene).
+- New scene files: register in SCENES / BACKDROPS / WIPES and add the script to page.html.
 Themes: red green blue purple orange teal night pink gold. Icons are emoji, or "GOLDRING". Top-level: snow, bells, bpm, seed.
 Add new scene types when a topic needs them. Change the look between videos so they don't feel templated.
 

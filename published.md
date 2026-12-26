@@ -4,3 +4,4 @@
 - 2026-12-25 | Being Santa For ONE Night Costs HOW Much?! 🎅 | https://www.youtube.com/watch?v=RmnBD6diyj0 (scheduled 12:00 Europe/Sofia)
 - 2026-12-25 | This $10 Billion Gold Mirror Turns 5 Today 🔭 | not uploaded (daily limit); sent to user for manual upload, videos/2026-12-25-2.mp4
 - 2026-12-26 | $188 BILLION of Christmas Shopping Could Go Back 📦 | https://www.youtube.com/watch?v=K7z5qvIWXeI (scheduled 12:00 Europe/Sofia)
+- 2026-12-26 | 6 Minutes of Darkness Is Coming in 2027 🌑 | not uploaded (daily limit); sent to user for manual upload, videos/2026-12-26-2.mp4
