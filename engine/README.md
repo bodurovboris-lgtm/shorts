@@ -1,5 +1,9 @@
 # Daily Shorts
 
+**Standard style since 2026-12-26 (user's choice): make every video with `factory/` — read factory/README.md and follow its
+"Make one video" steps.** The "Make one video", "Scene types" sections below describe the old engine; use it only if the
+factory cannot run, and tell the user when that happens. The "Daily procedure" section still applies.
+
 ## Make one video
 1. Make a work folder outside the repo, e.g. /home/claude/daily/<date>-<slot>/ with vo/ inside.
 2. Write storyboard.json (see examples/storyboard.json). One scene = one spoken line ("say"). 10-14 scenes, 35-50 s.
@@ -27,6 +31,7 @@ Themes: red green blue purple orange teal night pink gold. Icons are emoji, or "
 Add new scene types when a topic needs them. Change the look between videos so they don't feel templated.
 
 ## Daily procedure
+- Make both videos with factory/ (standard style and quality).
 - 2 videos, different topics and different structure. Read published.md first and never repeat a topic.
 - Pick topics that are trending or timely that day (search the web). Money, "how much does it cost", scale, science and history curiosities work well.
 - Never: real people, news tragedies, politics, war, crime, health or medicine, financial advice, brand characters or logos,

@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{display:block}@font-face{font-family:Anton;src:url(file:///usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf)}</style>
+<canvas id="c" width="1080" height="1920"></canvas><script src="lib.js"></script><script src="kit.js"></script><script>
+let TL,grain,vig;
+function caption(t){const l=TL.lines.find(l=>t>=l.start-.05&&t<l.end+.12);if(!l)return;
+ /* short groups of words, the spoken one highlighted */
+ const ws=l.text.split(' '),len=ws.map(w=>w.length+2+(/[.,?]$/.test(w)?5:0)),tot=len.reduce((a,b)=>a+b),groups=[[]];
+ let acc=0;const times=ws.map((w,i)=>{const s=l.start+(l.end-l.start)*acc/tot;acc+=len[i];return s});
+ ws.forEach((w,i)=>{const G=groups[groups.length-1];G.push(i);if(i<ws.length-1&&(G.length>=3||/[.,?]$/.test(w)||G.reduce((a,j)=>a+ws[j].length+1,0)>12))groups.push([])});
+ let cur=0;ws.forEach((w,i)=>{if(t>=times[i])cur=i});const G=groups.find(G=>G.includes(cur));
+ g.save();g.font='92px Anton';g.textBaseline='middle';g.textAlign='left';g.lineJoin='round';
+ const txt=G.map(i=>ws[i].toUpperCase()),wid=txt.map(w=>g.measureText(w).width),sp=28,all=wid.reduce((a,b)=>a+b)+sp*(txt.length-1),sc=Math.min(1,980/all);
+ g.translate(540,1540);g.scale(sc,sc);let x=-all/2;txt.forEach((w,k)=>{g.lineWidth=20;g.strokeStyle=INK;g.strokeText(w,x,0);g.fillStyle=G[k]==cur?'#ffd93d':'#fff';g.fillText(w,x,0);x+=wid[k]+sp});g.restore()}
+function shot(i,t){const s=TL.scenes[i],u=Math.max(0,t-s.start),d=s.end-s.start;g.save();const z=1.015+.05*ease(u/d);g.translate(540,960);g.scale(z,z);g.translate(-540,-960);SCENES[i](u,d,t);g.restore()}
+/* transitions between scenes: iris, slide, ink swipe (a video may set its own TRANSITIONS) */
+function transition(i){return !i?null:typeof TRANSITIONS!='undefined'?TRANSITIONS[i]:['iris','swipe','slide'][(i-1)%3]}
+function draw(t){let i=TL.scenes.findIndex(s=>t<s.end);if(i<0)i=TL.scenes.length-1;const s=TL.scenes[i],u=t-s.start,d=s.end-s.start,k=cl(u/.38),kind=transition(i);
+ if(kind&&k<1){const e=ease(k);
+  if(kind=='slide'){g.save();g.translate(-W*e,0);shot(i-1,s.start-.001);g.restore();g.save();g.translate(W*(1-e),0);g.beginPath();g.rect(0,0,W,H);g.clip();shot(i,t);g.restore();g.fillStyle=INK;g.fillRect(W*(1-e)-9,0,18,H)}
+  else{shot(i-1,s.start-.001);g.save();g.beginPath();
+   if(kind=='iris')g.arc(540,900,e*1250,0,7);else{const x=-500+e*2100;g.moveTo(-500,-100);g.lineTo(x+260,-100);g.lineTo(x-260,2020);g.lineTo(-500,2020);g.closePath()}
+   const edge=new Path2D();if(kind=='iris')edge.arc(540,900,e*1250,0,7);else{const x=-500+e*2100;edge.moveTo(x+260,-100);edge.lineTo(x-260,2020)}
+   g.clip();shot(i,t);g.restore();g.lineWidth=46;g.strokeStyle=INK;g.stroke(edge);g.lineWidth=18;g.strokeStyle='#ffc43d';g.stroke(edge)}}
+ else shot(i,t);
+ for(let n=0;n<28;n++){const x=(n*173+Math.sin(t*.8+n)*60)%W,y=H-((n*241+t*(30+n%5*14))%H);E(x,y,2+n%3,2+n%3,'rgba(255,232,180,.55)')}
+ g.fillStyle=vig;g.fillRect(0,0,W,H);g.drawImage(grain,0,0);caption(t);
+ g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,0,W*t/TL.duration,10)}
+async function init(tl){TL=tl;await document.fonts.load('100px Anton');
+ grain=document.createElement('canvas');grain.width=W;grain.height=H;const x=grain.getContext('2d');let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let i=0;i<16000;i++){x.fillStyle=R()<.5?'rgba(255,240,220,.09)':'rgba(30,10,30,.11)';x.fillRect(R()*W,R()*H,3,3)}
+ vig=g.createRadialGradient(540,900,460,540,960,1280);vig.addColorStop(0,'rgba(10,0,20,0)');vig.addColorStop(1,'rgba(10,0,20,.55)')}
+function frame(t){draw(t);return document.getElementById('c').toDataURL('image/jpeg',.92)}
+</script>
