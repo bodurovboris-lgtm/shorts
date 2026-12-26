@@ -143,6 +143,11 @@ static void hat(v3 p,H*h,int kind){
   float d=ell(q,V(0,1.9,-.06),V(.93,.4,.92));d=mx(d,1.8f-q.y-q.z*.06f);U(h,d,M_HAT);
   U(h,ell(q,V(0,1.79,.68),V(.6,.07,.4)),M_HAT);U(h,sph(q,V(0,2.3,-.06),.07f),M_HAT);
   U(h,mx(ell(q,V(0,1.9,-.06),V(.945,.41,.935)),mx(1.8f-q.y-q.z*.06f,q.y-1.9f)),M_BAND);
+ }else if(kind==5){ /* ranger campaign hat */
+  U(h,cyl(q,V(0,1.88,-.02),1.3f,.04f,.035f),M_HAT);U(h,tor(q,V(0,1.88,-.02),1.27f,.04f),M_HAT);
+  float c=cap(q,V(0,1.95,-.04),V(0,2.55,-.04),.68f,.34f);c=mx(c,1.88f-q.y);
+  for(int i=0;i<4;i++){float an=.785f+i*1.5708f;c=mx(c,-sph(q,V(sinf(an)*.45f,2.78f,cosf(an)*.45f-.04f),.27f));}
+  U(h,c,M_HAT);U(h,mx(cap(q,V(0,1.95,-.04),V(0,2.55,-.04),.7f,.36f),fabsf(q.y-2.03f)-.09f),M_BAND);U(h,sph(q,V(0,2.06,.64),.11f),M_GOLD);
  }else{ /* lady hat with feather */
   v3 t=V(q.x,q.y-q.z*.14f+q.x*.06f,q.z);
   U(h,cyl(t,V(0,1.94,-.12),1.32f,.04f,.035f),M_HAT);U(h,ell(t,V(0,2.06,-.12),V(.66,.42,.66)),M_HAT);
@@ -300,6 +305,24 @@ static void cloud(v3 p,H*h){float d=sph(p,V(0,0,0),1);d=smin(d,sph(p,V(1.1,-.18,
 static void roller(v3 p,H*h){U(h,cap(p,V(0,-.5,0),V(0,.5,0),.062f,.062f),M_WOOD);v3 a=V(p.x,fabsf(p.y),p.z);U(h,sph(a,V(0,.56,0),.085f),M_GOLD);U(h,cyl(a,V(0,.49,0),.085f,.025f,.01f),M_GOLD);}
 static void plank(v3 p,H*h){U(h,box(p,V(0,0,0),V(.5,.5,.5),.04f),M_WOOD);}
 static void pframe(v3 p,H*h){U(h,mx(box(p,V(0,0,0),V(.58,.58,.05),.025f),-box(p,V(0,0,0),V(.49,.49,.2),.01f)),M_GOLD);}
+static void flame(v3 p,H*h){float d=cap(p,V(0,0,0),V(.05,.95,0),.34f,.02f);d=smin(d,cap(p,V(-.28,-.02,0),V(-.5,.55,.05),.22f,.015f),.12f);d=smin(d,cap(p,V(.3,-.02,0),V(.52,.66,-.05),.22f,.015f),.12f);U(h,d,M_FLAME);}
+/* old pickup truck seen from the side, nose toward +x, wheels on y=0 */
+static void truck(v3 p,H*h){
+ float cab=box(p,V(.3,1.95,0),V(.95,1.0,1.05),.3f);float win=box(p,V(.3,2.35,0),V(.7,.44,1.3),.14f);
+ cab=mx(cab,-win);cab=mx(cab,-box(p,V(.3,2.3,0),V(.83,.6,.9),.1f));U(h,cab,M_CLOTH);
+ U(h,box(p,V(1.95,1.3,0),V(.85,.5,.85),.26f),M_CLOTH);U(h,box(p,V(-1.85,1.3,0),V(1.25,.45,1.02),.1f),M_CLOTH);
+ U(h,box(p,V(.3,3.02,0),V(1.0,.09,1.1),.07f),M_CLOTH2);U(h,box(p,V(2.86,1.02,0),V(.14,.16,.98),.07f),M_STONE);
+ v3 a=V(p.x,p.y,fabsf(p.z));U(h,sph(a,V(2.78,1.45,.55),.17f),M_LAMP);
+ for(int i=0;i<2;i++){float x=i?1.95f:-1.75f;float r=hypotf(a.x-x,a.y-.7f);
+  U(h,mx(r-.7f,fabsf(a.z-1.05f)-.24f)-.02f,M_IRON);U(h,mx(r-.3f,fabsf(a.z-1.3f)-.05f),M_STONE);
+  float f=mx(mx(fabsf(r-.86f)-.08f,fabsf(a.z-1.05f)-.28f),.75f-a.y);U(h,f,M_CLOTH);}
+}
+static void rowboat(v3 p,H*h){float d=ell(p,V(0,.75,0),V(2.7,1.0,1.15));d=mx(d,-ell(p,V(0,.95,0),V(2.45,.95,.95)));d=mx(d,p.y-.72f);U(h,d,M_WOOD);
+ U(h,mx(mx(ell(p,V(0,.75,0),V(2.76,1.06,1.21)),-ell(p,V(0,.75,0),V(2.42,.9,.93))),fabsf(p.y-.7f)-.07f),M_WOOD2);}
+static void fish(v3 p,H*h){float d=ell(p,V(0,0,0),V(.6,.3,.17));d=smin(d,cap(p,V(-.55,0,0),V(-.86,.22,0),.09f,.03f),.08f);d=smin(d,cap(p,V(-.55,0,0),V(-.86,-.22,0),.09f,.03f),.08f);U(h,d,M_GEM);
+ U(h,sph(V(p.x,p.y,fabsf(p.z)),V(.36,.07,.14),.055f),M_WHITE);}
+static void pine(v3 p,H*h){U(h,cyl(p,V(0,.6,0),.22f,.65f,.05f),M_TRUNK);
+ for(int i=0;i<4;i++){float y=1.0f+i*1.05f,r=1.55f-i*.28f;float d=cap(p,V(0,y,0),V(0,y+1.7f,0),r,.04f);d=mx(d,y-p.y);U(h,d,i&1?M_LEAF2:M_LEAF);}}
 /* table of every solid mesh: name, sdf, two ints, bounds, voxel */
 typedef struct{char name[32];int fn,a,b;float lo[3],hi[3],vs;}Part;
 static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
@@ -308,7 +331,7 @@ static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
  case 10:legs(p,&h);break;case 11:skirt(p,&h);break;case 12:upper(p,&h);break;case 13:upper_puff(p,&h);break;case 14:fore(p,&h,q->a);break;case 15:hand(p,&h,q->a);break;
  case 16:coin(p,&h);break;case 17:pouch(p,&h);break;case 18:suitcase(p,&h);break;case 19:scepter(p,&h);break;case 20:lantern(p,&h);break;case 21:candle(p,&h);break;
  case 22:crate(p,&h);break;case 23:barrel(p,&h);break;case 24:ship(p,&h);break;case 25:palm(p,&h);break;case 26:rock(p,&h);break;case 27:tent(p,&h);break;
- case 28:lamppost(p,&h);break;case 29:house(p,&h,q->a);break;case 30:column(p,&h);break;case 31:counter(p,&h);break;case 32:dome(p,&h);break;case 33:cloud(p,&h);break;case 34:roller(p,&h);break;case 35:plank(p,&h);break;case 36:pframe(p,&h);break;}
+ case 28:lamppost(p,&h);break;case 29:house(p,&h,q->a);break;case 30:column(p,&h);break;case 31:counter(p,&h);break;case 32:dome(p,&h);break;case 33:cloud(p,&h);break;case 34:roller(p,&h);break;case 35:plank(p,&h);break;case 36:pframe(p,&h);break;case 37:flame(p,&h);break;case 38:truck(p,&h);break;case 39:rowboat(p,&h);break;case 40:fish(p,&h);break;case 41:pine(p,&h);break;}
  return h;}
 static int make_parts(Part*P){int n=0;
  #define ADD(nm,f,a_,b_,x0,y0,z0,x1,y1,z1,v) do{Part*q=&P[n++];snprintf(q->name,32,nm);q->fn=f;q->a=a_;q->b=b_;q->lo[0]=x0;q->lo[1]=y0;q->lo[2]=z0;q->hi[0]=x1;q->hi[1]=y1;q->hi[2]=z1;q->vs=v;}while(0)
@@ -340,4 +363,8 @@ static int make_parts(Part*P){int n=0;
  ADD("column",30,0,0,-.62f,-.05f,-.62f,.62f,6.32f,.62f,.028f);ADD("counter",31,0,0,-3.45f,-.05f,-.6f,3.45f,1.36f,.62f,.024f);
  ADD("dome",32,0,0,-3.3f,-.2f,-2.5f,3.3f,7.2f,2.5f,.07f);ADD("cloud",33,0,0,-2.5f,-.75f,-1.1f,2.45f,1.35f,1.1f,.05f);
  ADD("roller",34,0,0,-.1f,-.68f,-.1f,.1f,.68f,.1f,.009f);ADD("plank",35,0,0,-.52f,-.52f,-.52f,.52f,.52f,.52f,.02f);ADD("pframe",36,0,0,-.6f,-.6f,-.07f,.6f,.6f,.07f,.012f);
+ ADD("rangerhat",7,5,0,-1.4f,1.4f,-1.4f,1.4f,2.45f,1.4f,.016f);
+ ADD("pine",41,0,0,-1.65f,-.1f,-1.65f,1.65f,5.95f,1.65f,.045f);
+ ADD("flame",37,0,0,-.75f,-.4f,-.45f,.75f,1.05f,.45f,.018f);ADD("truck",38,0,0,-3.2f,-.05f,-1.45f,3.15f,3.2f,1.45f,.035f);
+ ADD("rowboat",39,0,0,-2.85f,-.3f,-1.3f,2.85f,.85f,1.3f,.028f);ADD("fish",40,0,0,-1.0f,-.4f,-.22f,.66f,.4f,.22f,.012f);
  return n;}

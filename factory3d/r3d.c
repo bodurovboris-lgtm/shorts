@@ -216,7 +216,7 @@ static v3 surface(const Inst*I,const Mesh*M,int mat,v3 p,float u,float v,v3 w,v3
  case M_WINDOW:{float lit=hash3((int)floorf(w.x*1.11f),(int)floorf((w.y-.45f)/1.32f+.5f),(int)floorf(w.z*.5f));
    if(lit>I->p[1]){*emis=1.35f*(.65f+.6f*vnoise(w.x*2.2f,w.y*2.2f,w.z));}else{c=V(tolin(.1f),tolin(.12f),tolin(.2f));}}break;
  case M_LAMP:*emis=2.6f;break;
- case M_FLAME:{*emis=3.6f;c=V(1,tolin(.75f)+.2f*(p.y<0),tolin(.35f));}break;
+ case M_FLAME:{v3 fc=palc(I->pal,M_FLAME);if(fc.y<.5f){float tip=clampf(p.y*1.1f,0,1);*emis=1.9f-.7f*tip;c=V(1,tolin(fc.y)*(1.9f-1.5f*tip),tolin(fc.z));}else{*emis=3.6f;c=V(1,tolin(.75f)+.2f*(p.y<0),tolin(.35f));}}break;
  case M_STONE:case M_MARBLE:case M_ROCK:case M_MOUNT:{v3 q=M->part>=0?p:w;float m=vnoise(q.x*3,q.y*3,q.z*3),m2=vnoise(q.x*17,q.y*17,q.z*17);
    c=mul(c,.78f+.3f*m+.14f*m2);if(mat==M_MARBLE){float vein=fabsf(sinf((q.x+q.z)*2.2f+m*5));if(vein<.09f)c=mul(c,.72f);
       if(M->part<0){int chk=((int)floorf(w.x*.9f)+(int)floorf(w.z*.9f))&1;if(chk)c=mul(c,.33f);}}

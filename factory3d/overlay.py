@@ -68,7 +68,7 @@ def word(text,gold):
     f=F(88);w=int(f.getlength(text));im=Image.new('RGBA',(w+60,170),(0,0,0,0));d=ImageDraw.Draw(im)
     d.text((im.width/2,82),text,font=f,anchor='mm',fill=(255,217,61,255) if gold else (255,255,255,255),stroke_width=10,stroke_fill=INK+(255,))
     return arr(shadowed(im,(5,9),7,.6)),w
-def caption(frame,TL,t,y=1752):
+def caption(frame,TL,t,y=1420):   # above the Shorts channel name and title overlay
     l=next((l for l in TL['lines'] if l['start']-.05<=t<l['end']+.12),None)
     if not l:return
     ws=l['text'].split(' ');ln=[len(w)+2+(5 if w[-1] in '.,?' else 0) for w in ws];tot=sum(ln);acc=0;times=[]
@@ -108,6 +108,34 @@ def star():
     a=np.clip(a,0,1)*255;out=np.zeros((s,s,4),np.float32);out[...,3]=a;out[...,:3]=np.array((255,246,200))*(a/255)[...,None];return out.astype(np.float32)
 def sparkle(frame,x,y,size,k=1.0):
     if k>0:over(frame,star(),x,y,size/50*k,0,cl(k*1.5))
+def bolt(frame,x,y,k,seed=1,x0=None):
+    """a lightning strike from the top of the picture down to (x,y); k runs 0..1 over its life"""
+    if k<=0 or k>=1:return
+    r=random.Random(seed+int(k*9));x0=x+r.uniform(-260,260) if x0 is None else x0
+    def jag(a,b,d,n):
+        if n==0:return [a,b]
+        m=((a[0]+b[0])/2+r.uniform(-d,d),(a[1]+b[1])/2+r.uniform(-d,d)*.3)
+        return jag(a,m,d*.55,n-1)[:-1]+jag(m,b,d*.55,n-1)
+    main=jag((x0,-40),(x,y),170,6);H,W=frame.shape[:2];q=4
+    glow=np.zeros((H//q,W//q),np.uint8);core_=np.zeros((H,W),np.uint8)
+    lines=[(main,17)]
+    for i in(14,29,44):
+        a=main[i];lines.append((jag(a,(a[0]+r.uniform(-260,260),a[1]+r.uniform(120,330)),90,4),7))
+    for pts,w in lines:
+        cv2.polylines(glow,[(np.array(pts)/q).astype(np.int32)],False,255,max(2,w*2//q),cv2.LINE_AA)
+        cv2.polylines(core_,[np.array(pts).astype(np.int32)],False,255,w,cv2.LINE_AA)
+    g=cv2.resize(cv2.GaussianBlur(glow,(0,0),9),(W,H)).astype(np.float32)/255;fade=1 if k<.6 else (1-k)/.4
+    add=g[...,None]*np.array((150,185,255),np.float32)*2.2*fade
+    out=frame.astype(np.float32)+add;c=(core_.astype(np.float32)/255*fade)[...,None]
+    frame[:]=np.clip(out*(1-c)+np.array((255,255,255),np.float32)*c,0,255).astype(np.uint8)
+def smoke(frame,x,y,t,k=1.0,n=14,seed=5):
+    if k<=0:return
+    r=random.Random(seed);lay=np.zeros((frame.shape[0]//4,frame.shape[1]//4),np.uint8)
+    for i in range(n):
+        ph=(r.random()+t*r.uniform(.35,.6))%1;px=x+math.sin(t*2+i)*30*ph+r.uniform(-60,60);py=y-ph*320
+        cv2.circle(lay,(int(px/4),int(py/4)),int((14+ph*34)/4)+1,int(190*(1-ph)),-1,cv2.LINE_AA)
+    a=(cv2.resize(cv2.GaussianBlur(lay,(0,0),3),(frame.shape[1],frame.shape[0])).astype(np.float32)/255*k*.8)[...,None]
+    frame[:]=(frame*(1-a)+np.array((70,66,74),np.float32)*a).astype(np.uint8)
 def apply(frame,ov,t):
     for o in ov:
         kind,a=o[0],o[1:]

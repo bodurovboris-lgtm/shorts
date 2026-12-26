@@ -177,7 +177,7 @@ def character(F,who,root,t,e=None,turn=0,nod=0,tilt=0,look=(0,0),arms=None,talk=
         F.add('lidd',C@Rx(th_dn),P,cast=False)
         raise_=brR if side>0 else brL
         B=H@T(side*.31,1.14+raise_+(.04 if sh in('f','c') else 0),.775)@S(side,1,1)@Rz(ang)
-        F.add(c['brow'],B,P,cast=False)
+        if c['brow']:F.add(c['brow'],B,P,cast=False)
     # arms
     arms=arms or {}
     out={}
