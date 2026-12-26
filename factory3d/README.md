@@ -11,7 +11,7 @@ python3 with numpy, Pillow and OpenCV, and the Anton font. No GPU. A 47 s video 
 - example/poyais  a finished 12-scene story: read its scenes.py before writing a new one
 
 ## Make one video
-1. Story folder outside the repo, e.g. /home/claude/daily/<date>-<slot>/ with vo/ inside.
+1. Story folder outside the repo, e.g. /home/claude/daily/<date>/ with vo/ inside.
 2. storyboard.json as in example/poyais: 10-13 scenes of one spoken line each ("say", optional "hold"), 35-50 s,
    "music": {"quiet":[scene numbers],"dark":[scene numbers]}.
 3. Voice each line with Speko audio_synthesize: voice "Edward", model "inworld-tts-2", speed 1.1,
