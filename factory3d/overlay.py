@@ -1,0 +1,114 @@
+"""titles, stamps, captions and particles drawn over the rendered frames"""
+import numpy as np,math,cv2,random
+from functools import lru_cache
+from PIL import Image,ImageDraw,ImageFont,ImageFilter
+AN='/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf'
+F=lru_cache(None)(lambda s:ImageFont.truetype(AN,s))
+INK=(24,10,30)
+CREAM=(255,240,210);GOLD=(255,196,61);RED=(255,106,77);MINT=(150,255,180)
+def cl(v):return max(0.,min(1.,v))
+def back(k):k=cl(k)-1;return 1+k*k*(2.9*k+1.9)
+def arr(im):
+    a=np.asarray(im).astype(np.float32);a[...,:3]*=a[...,3:]/255;return a  # premultiplied
+def over(frame,spr,cx,cy,scale=1.0,rot=0.0,alpha=1.0):
+    h,w=spr.shape[:2]
+    if scale<=.02 or alpha<=.01:return
+    M=cv2.getRotationMatrix2D((w/2,h/2),-math.degrees(rot),scale)
+    cos,sin=abs(M[0,0]),abs(M[0,1]);nw,nh=int(h*sin+w*cos)+2,int(h*cos+w*sin)+2
+    M[0,2]+=nw/2-w/2;M[1,2]+=nh/2-h/2
+    x0,y0=int(round(cx-nw/2)),int(round(cy-nh/2));M[0,2]+=cx-nw/2-x0;M[1,2]+=cy-nh/2-y0
+    s=cv2.warpAffine(spr,M,(nw,nh),flags=cv2.INTER_LINEAR)
+    H,W=frame.shape[:2];ax,ay=max(0,x0),max(0,y0);bx,by=min(W,x0+nw),min(H,y0+nh)
+    if bx<=ax or by<=ay:return
+    s=s[ay-y0:by-y0,ax-x0:bx-x0];r=frame[ay:by,ax:bx]
+    a=s[...,3:]*(alpha/255);r[:]=np.clip(s[...,:3]*alpha+r*(1-a),0,255).astype(np.uint8)
+def shadowed(layer,off=(10,16),blur=12,strength=.6):
+    sh=Image.new('RGBA',layer.size,(0,0,0,0));al=layer.split()[3]
+    s=Image.new('L',layer.size,0);s.paste(al,off);s=s.filter(ImageFilter.GaussianBlur(blur)).point(lambda v:int(v*strength))
+    sh.putalpha(s);sh.alpha_composite(layer);return sh
+@lru_cache(None)
+def letter(ch,size,color,dx=0):
+    f=F(size);w=int(f.getlength(ch));pad=int(size*.45);W,H=w+pad*2,int(size*1.5)+pad*2
+    im=Image.new('RGBA',(W,H),(0,0,0,0));d=ImageDraw.Draw(im);c=(W/2,H/2);sw=max(7,int(size*.058))
+    for k in range(int(size*.075),0,-2):d.text((c[0]+k*.55,c[1]+k),ch,font=f,anchor='mm',fill=INK+(255,),stroke_width=sw,stroke_fill=INK+(255,))
+    d.text(c,ch,font=f,anchor='mm',fill=INK+(255,),stroke_width=sw,stroke_fill=INK+(255,))
+    m=Image.new('L',(W,H),0);ImageDraw.Draw(m).text(c,ch,font=f,anchor='mm',fill=255)
+    y=np.linspace(0,1,H);top=(H/2-size*.5)/H;bot=(H/2+size*.5)/H;k=np.clip((y-top)/(bot-top),0,1)
+    hi=np.array((255,255,250));base=np.array(color);lo=base*np.array((.93,.72,.55))
+    col=np.where((k<.45)[:,None],hi+(base-hi)*np.clip(k/.45,0,1)[:,None],base+(lo-base)*np.clip((k-.55)/.45,0,1)[:,None])
+    g=Image.fromarray(np.repeat(col[:,None,:],W,1).astype(np.uint8)).convert('RGBA');g.putalpha(m);im.alpha_composite(g)
+    return arr(shadowed(im,(8,14),10,.55))
+def title(frame,text,y,size,color,k,rot=0.0,cx=540):
+    if k<=0:return
+    f=F(size);W=f.getlength(text);fit=min(1,1000/W);n=len(text);x=-W/2;c,s=math.cos(rot),math.sin(rot)
+    for i,ch in enumerate(text):
+        w=f.getlength(ch);q=cl(k*1.9-i/n*.9)
+        if q>0 and ch!=' ':
+            px=(x+w/2)*fit;drop=(1-back(q))*-90*fit
+            over(frame,letter(ch,size,color),cx+px*c-drop*s,y+px*s+drop*c,fit*(2-back(q)),rot,cl(q*3))
+        x+=w
+@lru_cache(None)
+def stamp_sprite(text,size,color):
+    f=F(size);w=int(f.getlength(text))+64;h=int(size*1.55);pad=30
+    im=Image.new('RGBA',(w+pad*2,h+pad*2),(0,0,0,0));d=ImageDraw.Draw(im)
+    d.rounded_rectangle((pad,pad,pad+w,pad+h),radius=18,fill=(251,238,219,255))
+    d.rounded_rectangle((pad+11,pad+11,pad+w-11,pad+h-11),radius=8,outline=color+(255,),width=8)
+    d.text((pad+w/2,pad+h/2+2),text,font=f,anchor='mm',fill=color+(255,))
+    r=random.Random(len(text))
+    for _ in range(int(w*h/420)):
+        x,y=r.randrange(pad+8,pad+w-8),r.randrange(pad+8,pad+h-8);q=r.randrange(1,4);d.ellipse((x,y,x+q,y+q),fill=(251,238,219,255))
+    return arr(shadowed(im,(8,14),9,.5))
+def stamp(frame,text,x,y,size,k,rot=-.1,color=(190,44,44)):
+    if k<=0:return
+    q=cl(k*1.5);spr=stamp_sprite(text,size,color);fit=min(1,1000/spr.shape[1])
+    over(frame,spr,x,y,(2.6-1.6*back(q))*fit,rot,cl(q*2.5))
+# ---- captions: short word groups, the spoken word in gold ----
+@lru_cache(None)
+def word(text,gold):
+    f=F(88);w=int(f.getlength(text));im=Image.new('RGBA',(w+60,170),(0,0,0,0));d=ImageDraw.Draw(im)
+    d.text((im.width/2,82),text,font=f,anchor='mm',fill=(255,217,61,255) if gold else (255,255,255,255),stroke_width=10,stroke_fill=INK+(255,))
+    return arr(shadowed(im,(5,9),7,.6)),w
+def caption(frame,TL,t,y=1752):
+    l=next((l for l in TL['lines'] if l['start']-.05<=t<l['end']+.12),None)
+    if not l:return
+    ws=l['text'].split(' ');ln=[len(w)+2+(5 if w[-1] in '.,?' else 0) for w in ws];tot=sum(ln);acc=0;times=[]
+    for n in ln:times.append(l['start']+(l['end']-l['start'])*acc/tot);acc+=n
+    groups=[[]]
+    for i,w in enumerate(ws):
+        G=groups[-1];G.append(i)
+        if i<len(ws)-1 and (len(G)>=3 or w[-1] in '.,?' or sum(len(ws[j])+1 for j in G)>12):groups.append([])
+    cur=0
+    for i,tm in enumerate(times):
+        if t>=tm:cur=i
+    G=next(g for g in groups if cur in g)
+    items=[word(ws[i].upper(),i==cur) for i in G];sp=26;allw=sum(w for _,w in items)+sp*(len(items)-1);sc=min(1,990/allw);x=540-allw*sc/2
+    pop=1+.08*(1-cl((t-times[G[0]])/.12))
+    for (spr,w),i in zip(items,G):
+        over(frame,spr,x+w*sc/2,y,sc*pop*(1.05 if i==cur else 1));x+=(w+sp)*sc
+# ---- particles ----
+def rain(frame,t,amount=260,alpha=.34):
+    lay=np.zeros(frame.shape[:2],np.uint8);r=random.Random(7)
+    for i in range(amount):
+        near=r.random()<.12;sp=r.uniform(1900,2600)*(1.4 if near else 1);x=r.uniform(-100,1250);y=(r.uniform(0,2100)+t*sp)%2100-90;L=r.uniform(40,80)*(2 if near else 1)
+        cv2.line(lay,(int(x),int(y)),(int(x-L*.22),int(y+L)),int(255*(1 if near else r.uniform(.4,.8))),3 if near else 1,cv2.LINE_AA)
+    a=(lay.astype(np.float32)/255*alpha)[...,None];frame[:]=(frame*(1-a)+np.array((195,218,255),np.float32)*a).astype(np.uint8)
+@lru_cache(None)
+def dot(rad,color):
+    s=rad*4+1;y,x=np.mgrid[0:s,0:s]-rad*2;d=np.hypot(x,y)
+    a=np.clip(rad*.7-d+1,0,1)+np.exp(-(d/rad)**2)*.55;a=np.clip(a,0,1)*255
+    out=np.zeros((s,s,4),np.float32);out[...,3]=a;out[...,:3]=np.array(color)*(a/255)[...,None];return out.astype(np.float32)
+def motes(frame,t,n=26,color=(255,228,170),alpha=.55,rise=26,seed=3):
+    r=random.Random(seed)
+    for i in range(n):
+        x=r.uniform(0,1080)+math.sin(t*r.uniform(.5,1.3)+i)*30;y=(r.uniform(0,1920)-t*rise*r.uniform(.5,1.8))%1920;rad=r.choice((3,4,5,7))
+        over(frame,dot(rad,color),x,y,alpha=alpha*(.4+.6*abs(math.sin(t*r.uniform(.7,2)+i))))
+@lru_cache(None)
+def star():
+    s=101;y,x=np.mgrid[0:s,0:s]-50.0;a=np.clip(1-(np.abs(x)**.5+np.abs(y)**.5)/6.6,0,1)*2.2+np.exp(-(x*x+y*y)/40)
+    a=np.clip(a,0,1)*255;out=np.zeros((s,s,4),np.float32);out[...,3]=a;out[...,:3]=np.array((255,246,200))*(a/255)[...,None];return out.astype(np.float32)
+def sparkle(frame,x,y,size,k=1.0):
+    if k>0:over(frame,star(),x,y,size/50*k,0,cl(k*1.5))
+def apply(frame,ov,t):
+    for o in ov:
+        kind,a=o[0],o[1:]
+        globals()[kind](frame,*a)

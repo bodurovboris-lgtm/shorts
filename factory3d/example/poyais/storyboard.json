@@ -1,0 +1,53 @@
+{
+ "scenes": [
+  {
+   "say": "In 1822, a man in London was selling paradise.",
+   "hold": 0.5
+  },
+  {
+   "say": "He called it Poyais. His name was Gregor MacGregor."
+  },
+  {
+   "say": "And he said he was its prince."
+  },
+  {
+   "say": "Rich soil. Gold in the rivers. A beautiful capital city."
+  },
+  {
+   "say": "None of it existed.",
+   "hold": 1.0
+  },
+  {
+   "say": "Still, investors lined up for two hundred thousand pounds of Poyais bonds."
+  },
+  {
+   "say": "Families traded their savings for land and Poyais money."
+  },
+  {
+   "say": "About two hundred and fifty of them sailed across the ocean."
+  },
+  {
+   "say": "They found no port. No roads. No city. Only jungle.",
+   "hold": 0.8
+  },
+  {
+   "say": "Then the fever came. More than half of them died.",
+   "hold": 0.9
+  },
+  {
+   "say": "And MacGregor? He tried to sell Poyais again."
+  },
+  {
+   "say": "He was never convicted. He died in Venezuela in 1845. So, would you have bought it?",
+   "hold": 1.3
+  }
+ ],
+ "music": {
+  "quiet": [
+   4
+  ],
+  "dark": [
+   9
+  ]
+ }
+}

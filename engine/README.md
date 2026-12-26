@@ -1,8 +1,8 @@
 # Daily Shorts
 
-**Standard style since 2026-12-26 (user's choice): make every video with `factory/` — read factory/README.md and follow its
-"Make one video" steps.** The "Make one video", "Scene types" sections below describe the old engine; use it only if the
-factory cannot run, and tell the user when that happens. The "Daily procedure" section still applies.
+**Standard style since 2026-12-26 (user's choice): the 3D film style. Make every video with `factory3d/` - read
+factory3d/README.md and follow it.** `factory/` (2D drawn) is the fallback if factory3d cannot run; say so if you use it.
+The "Make one video" and "Scene types" sections below belong to the oldest engine. "Daily procedure" still applies.
 
 ## Make one video
 1. Make a work folder outside the repo, e.g. /home/claude/daily/<date>-<slot>/ with vo/ inside.
@@ -31,17 +31,19 @@ Themes: red green blue purple orange teal night pink gold. Icons are emoji, or "
 Add new scene types when a topic needs them. Change the look between videos so they don't feel templated.
 
 ## Daily procedure
-- Make both videos with factory/ (standard style and quality).
-- 2 videos, different topics and different structure. Read published.md first and never repeat a topic.
-- Pick topics that are trending or timely that day (search the web). Money, "how much does it cost", scale, science and history curiosities work well.
-- Never: real people, news tragedies, politics, war, crime, health or medicine, financial advice, brand characters or logos,
-  song lyrics, or anything sexual. Verify every number against a reliable source; label estimates as estimates on screen or in the description.
+- 2 videos a day in the 3D film style, different stories. Finish, check and upload video 1 before starting video 2
+  (but never upload before 10:00 Europe/Sofia: the daily upload limit resets then).
+- Stories: surprising TRUE stories like Poyais - historical cons and hoaxes, strange money, lost bets, odd inventions,
+  unbelievable events. Open with a hook, end with a question. Read published.md first; never repeat a story.
+- Allowed: documented history about people long dead, including old frauds, told factually.
+  Never: living people, recent news tragedies, politics, war, violent crime or gore, health or medicine, financial advice,
+  brand characters or logos, song lyrics, anything sexual. Verify every fact and number against reliable sources.
 - Upload: copy to videos/<date>-<slot>.mp4, commit, push to main. Then Windsor youtube upload_video with
   video_url https://raw.githubusercontent.com/bodurovboris-lgtm/shorts/main/videos/<file>, account 260076,
-  privacy_status private, made_for_kids false, publish_at today 12:00 (slot 1) and 19:00 (slot 2) Europe/Sofia with the correct UTC offset.
-  If that time has passed, leave the video private with no publish_at and say so.
+  category 27, privacy_status private, made_for_kids false, publish_at today 12:00 (slot 1) and 19:00 (slot 2)
+  Europe/Sofia with the correct UTC offset. If that time has passed, leave the video private with no publish_at and say so.
 - Title under 80 characters. Description: 2 sentences, sources, "AI voice.", 4-5 hashtags including #Shorts.
-- Windsor's free plan allows 1 YouTube upload a day (resets midnight Pacific). If an upload is refused for the limit,
-  don't retry or work around it: send that video to the user with its title and description to upload by hand.
+- Windsor's free plan allows 1 YouTube upload a day. If an upload is refused for the limit, don't retry or work around it:
+  send that video to the user with its title, description and thumbnail to upload by hand.
 - Add one line per video to published.md (date, title, YouTube URL), commit, push.
 - If anything fails, don't use another host or account: send the user the video files and say what failed.
