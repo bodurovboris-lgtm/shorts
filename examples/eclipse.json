@@ -1,0 +1,14 @@
+{"backdrop":"eclipse","wipe":"iris","bpm":104,"seed":7,"scenes":[
+{"type":"eclHook","tint":"deep","hold":0.1,"sfx":[["whoosh",0.1],["boom",0.5],["ding",0.52]],"say":"Next summer, the middle of the day will go dark for more than six minutes."},
+{"type":"eclDate","tint":"ember","hold":0.15,"sfx":[["whoosh",0.05],["ding",0.2]],"say":"Save the date: August second, twenty twenty-seven."},
+{"type":"eclPath","tint":"deep","hold":0.2,"sfx":[["ticks",0.1,16,0.75]],"say":"A total eclipse will sweep across southern Spain, North Africa and Arabia."},
+{"type":"eclLuxor","tint":"dusk","hold":0.15,"sfx":[["ticks",0.08,22,0.62],["ding",0.7],["boom",0.7]],"say":"Near Luxor, in Egypt, the Sun will vanish for six minutes and twenty-two seconds."},
+{"type":"eclBars","tint":"teal","hold":0.15,"sfx":[["ticks",0.05,8,0.15],["ticks",0.3,10,0.2],["ticks",0.62,14,0.2],["ding",0.82]],"say":"The big American eclipse of twenty twenty-four maxed out at about four and a half."},
+{"type":"eclRecord","tint":"gold","hold":0.15,"sfx":[["ticks",0.18,24,0.55],["ding",0.73],["boom",0.73]],"say":"You won't get a longer one on land until the year twenty-one fourteen."},
+{"type":"eclMoon","tint":"deep","hold":0.1,"sfx":[["whoosh",0.3],["ding",0.56]],"say":"Why so long? The Moon will be near its closest, so it looks extra big."},
+{"type":"eclSun","tint":"ember","hold":0.1,"sfx":[["ticks",0.1,10,0.5],["ding",0.55]],"say":"Earth will be near its farthest from the Sun, so the Sun looks a little small."},
+{"type":"eclSlow","tint":"teal","hold":0.1,"sfx":[["whoosh",0.3],["ding",0.56]],"say":"And near midday in the tropics, the shadow crawls more slowly over the ground."},
+{"type":"eclPeople","tint":"dusk","hold":0.15,"sfx":[["ticks",0.02,18,0.55],["ding",0.6]],"say":"About eighty-nine million people already live inside its path."},
+{"type":"eclGlasses","tint":"gold","hold":0.15,"sfx":[["ding",0.25]],"say":"If you go, look up with proper eclipse glasses."},
+{"type":"eclQ","tint":"deep","hold":0.6,"sfx":[["ticks",0.15,4,0.3]],"say":"So where would you watch it from?"}
+]}
