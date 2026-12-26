@@ -12,6 +12,7 @@ const fmt=(v,d=0)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFrac
 const THEMES={red:['#ff3d5a','#7a0626'],green:['#14b86a','#043d2c'],blue:['#3a7bff','#0b1650'],
  purple:['#9b4dff','#240a52'],orange:['#ff9a1f','#7a2300'],teal:['#10c8c8','#063b4a'],night:['#27305f','#070818'],pink:['#ff4fa8','#520a3a'],gold:['#ffbe0b','#6b3d00']};
 const EMOJI='"Noto Color Emoji"';
+const BACKDROPS={},WIPES={}; // extra scene files register here; pick with storyboard "backdrop" / "wipe"
 function emoji(ch,x,y,size,rot=0,sx=1,sy=1,shadow=true){
   if(size<2)return;if(ch==='GOLDRING'){goldRing(x,y,size,rot,sx,sy);return}g.save();g.translate(x,y);
   if(shadow){g.save();g.globalAlpha*=.28;g.fillStyle='#000';g.beginPath();g.ellipse(0,size*.52,size*.42*sx,size*.09,0,0,7);g.fill();g.restore()}
@@ -173,7 +174,7 @@ function captions(t){
 }
 function drawScene(i,t){
   const s=SB.scenes[i],sc=TL.scenes[i],u=t-sc.start,d=sc.end-sc.start;
-  if(s.type==='sky')night(t,u,s);else if(SB.cosmos)cosmos(t,s.tint);else{background(s.theme||'night',t,u);if(SB.snow)snow(t)}
+  if(s.type==='sky')night(t,u,s);else if(BACKDROPS[SB.backdrop])BACKDROPS[SB.backdrop](t,s.tint,u);else if(SB.cosmos)cosmos(t,s.tint);else{background(s.theme||'night',t,u);if(SB.snow)snow(t)}
   g.save();const z=1+.045*u/d+.09*Math.exp(-u*10);g.translate(W/2,H*.45);g.scale(z,z);g.translate(-W/2,-H*.45);
   SCENES[s.type](s,u,t,d);g.restore();
 }
@@ -188,7 +189,8 @@ function draw(t){
   let i=TL.scenes.findIndex(s=>t<s.end);if(i<0)i=TL.scenes.length-1;
   drawScene(i,t);runningTotal(i,t);
   const u=t-TL.scenes[i].start; /* diagonal wipe on each cut */
-  if(i>0&&SB.wipe==='hex')hexWipe(u);
+  if(i>0&&WIPES[SB.wipe])WIPES[SB.wipe](u);
+  else if(i>0&&SB.wipe==='hex')hexWipe(u);
   else if(i>0&&u<.22){const k=outC(u/.22);g.save();g.translate(W/2,H/2);g.rotate(-.35);g.fillStyle='#fff';g.fillRect(-1500,lerp(-500,1700,k),3000,420*(1-k));g.fillStyle='#ffd23f';g.fillRect(-1500,lerp(-900,1400,k),3000,260*(1-k));g.restore()}
   captions(t);
   g.fillStyle='rgba(255,255,255,.9)';g.fillRect(0,0,W*t/TL.duration,10);

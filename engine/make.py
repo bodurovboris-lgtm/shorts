@@ -90,6 +90,16 @@ for i,(s,sc) in enumerate(zip(sb['scenes'],scenes)):
         add(sfx,a+.6,noise(.6,6),.3);add(sfx,a+.95,noise(.6,6),.3)
     if s['type']=='hero':
         ding(a+.55,.35);add(sfx,a+.55,noise(.6,6),.3)
+# per-scene cues: "sfx":[["ding",0.5],["boom",0.6],["whoosh",0.3],["ticks",0.1,12,0.5]]  (position = fraction of scene)
+for s,sc in zip(sb['scenes'],scenes):
+    a,dd=sc['start'],sc['end']-sc['start']
+    for c in s.get('sfx',[]):
+        at=a+c[1]*dd
+        if c[0]=='ding':ding(at,.36)
+        if c[0]=='boom':add(sfx,at,kick(),1.0);add(sfx,at,noise(.7,6),.3)
+        if c[0]=='whoosh':add(sfx,at,whoosh(),.7)
+        if c[0]=='ticks':
+            for j in range(c[2]):add(sfx,at+c[3]*dd*j/c[2],tone(620*2**(j/c[2]),.06,k=45),.16)
 for a,v in voice:add(vo,a,v/max(1e-6,np.abs(v).max()),.9)
 e=np.abs(vo);w=int(.12*SR);e=np.convolve(e,np.ones(w)/w,'same');duck=1-.55*np.clip(e*9,0,1)
 mix=(vo+music*duck*.42+sfx*.5)[:N];mix/=max(1,np.abs(mix).max()/.95)

@@ -1,0 +1,14 @@
+{"backdrop":"kraft","wipe":"tape","bpm":116,"seed":26,"scenes":[
+{"type":"retHook","tint":"kraft","hold":0.1,"sfx":[["ticks",0,14,0.2],["ding",0.22]],"say":"Christmas is over, and now about a hundred and eighty-eight billion dollars of shopping could go right back."},
+{"type":"retMath","tint":"navy","hold":0.15,"sfx":[["whoosh",0.46],["ding",0.78],["boom",0.78]],"say":"The forecast is about a trillion dollars in holiday sales, with eighteen point six percent coming back."},
+{"type":"retFive","tint":"red","hold":0.1,"sfx":[["ticks",0,5,0.2],["whoosh",0.52]],"say":"That's almost one dollar in every five."},
+{"type":"retBars","tint":"plum","hold":0.15,"sfx":[["ticks",0.05,8,0.3],["ticks",0.35,10,0.35],["ding",0.7]],"say":"And it's up from sixteen point eight percent last year."},
+{"type":"retStack","hold":0.1,"sfx":[["ticks",0,26,0.8],["ding",0.8]],"say":"In hundred dollar bills, that pile would be about a hundred and twenty-seven miles tall."},
+{"type":"retStack","full":true,"hold":0.15,"sfx":[["ding",0.15],["boom",0.3]],"say":"That's twice as high as the edge of space!"},
+{"type":"retPeople","tint":"green","hold":0.1,"sfx":[["ticks",0.3,18,0.35],["ding",0.5]],"say":"Or split it up: about five hundred and fifty dollars for every person in America."},
+{"type":"retFee","tint":"navy","hold":0.1,"sfx":[["whoosh",0.5],["boom",0.52]],"say":"Returns aren't free. Handling one costs a store about fifteen percent of the price."},
+{"type":"retBill","tint":"plum","hold":0.15,"sfx":[["ticks",0,30,0.6],["ding",0.6],["boom",0.6]],"say":"On this pile, that could be around twenty-eight billion dollars."},
+{"type":"retStaff","tint":"red","hold":0.1,"sfx":[["ticks",0.05,12,0.35],["ding",0.4]],"say":"So almost half of retailers are hiring seasonal staff to deal with it."},
+{"type":"retCal","tint":"green","hold":0.15,"sfx":[["ticks",0.1,10,0.45],["ding",0.3]],"say":"The good news? Almost half are also giving you more time to send things back."},
+{"type":"retQ","tint":"kraft","hold":0.5,"sfx":[["ding",0.2]],"say":"So be honest. What are you sending back?"}
+]}
