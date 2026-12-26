@@ -17,12 +17,17 @@ living backgrounds, camera parallax, big animated titles, transitions. Reference
 ## What there is
 - person(name,{mood,t,look,turn,wink,ph,body,arms:{l,r},hatLift,hold}); draw it inside at(x,y,scale,...).
   Names: gent prince old settler woman child banker lady. Moods: neutral smirk grin happy pitch shock worry sad;
-  blend with mixMood(a,b,k). Arm: {x,y,bend,a,pose:'open'|'hold'|'point',s,flip}, shoulders at (±285,520). hold() draws what the hands carry.
+  blend with mixMood(a,b,k). talk:0..1 moves the mouth and head (for someone pitching).
+  Arm: {x,y (wrist),a (hand angle),pose:'open'|'relaxed'|'hold'|'point',s,flip,still}, shoulders at (±262,488); the elbow is solved
+  automatically. hold() draws what the hands carry.
+- front(name,t): foreground framing for street, sunset, paradise, jungle, bank; call after the actors.
 - Backgrounds: stage(name,u,d,t,{soft,pan,zoom}) with sunset, street, flag, paradise, jungle, bank, storm, beach.
 - Props: mapSheet deed bill pouch coin suitcase ship candle palmTree carriage walker birds smoke sea mist glow leaf wheel foam.
 - Text: title(), stamp(), words(); timing: kf(u,[[time,value],...]), pop(u,start), ease(), back().
 
 ## Quality bar
+- Keep the hands and faces of lib.js (two-bone arms with elbows, five-finger hands, layered eyes, lips, per-character face
+  shape and nose). The user approved this level: add to it, never simplify it.
 - Something acts in every scene: a gesture, a changing face, a moving prop. No frozen poses.
 - Captions sit at y≈1540: keep faces, labels and titles out of that band.
 - Draw new characters, costumes, backgrounds and props in lib.js when a topic needs them, at the same level of detail
