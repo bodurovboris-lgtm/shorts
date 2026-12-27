@@ -40,7 +40,7 @@ Add new scene types when a topic needs them. Change the look between videos so t
   brand characters or logos, song lyrics, anything sexual. Verify every fact and number against reliable sources.
 - Upload: copy to videos/<date>.mp4, commit, push to main. Then Windsor youtube upload_video with
   video_url https://raw.githubusercontent.com/bodurovboris-lgtm/shorts/main/videos/<file>, account 260076,
-  category 27, privacy_status private, made_for_kids false, publish_at today 19:00
+  category 27, privacy_status private, made_for_kids false, publish_at today 12:30
   Europe/Sofia with the correct UTC offset. If that time has passed, leave the video private with no publish_at and say so.
 - Title under 80 characters. Description: 2 sentences, sources, "AI voice.", 4-5 hashtags including #Shorts.
 - Windsor's free plan allows 1 YouTube upload a day. If an upload is refused for the limit, don't retry or work around it:

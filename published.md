@@ -6,4 +6,4 @@
 - 2026-12-26 | $188 BILLION of Christmas Shopping Could Go Back 📦 | https://www.youtube.com/watch?v=K7z5qvIWXeI (scheduled 12:00 Europe/Sofia)
 - 2026-12-26 | 6 Minutes of Darkness Is Coming in 2027 🌑 | not uploaded (daily limit); sent to user for manual upload, videos/2026-12-26-2.mp4
 - 2026-12-26 | He Sold a Country That Didn't Exist 🗺️ (Poyais, 3D film style) | not uploaded (daily limit); sent to user for manual upload, videos/2026-12-26-poyais.mp4
-- 2026-12-27 | He Was Struck by Lightning 7 Times… and Lived ⚡ (Roy Sullivan, 3D film style) | https://www.youtube.com/watch?v=-daJVnWEigM (scheduled 19:00 Europe/Sofia)
+- 2026-12-27 | He Was Struck by Lightning 7 Times… and Lived ⚡ (Roy Sullivan, 3D film style) | https://www.youtube.com/watch?v=-daJVnWEigM (published 2026-12-27 on user request, before the scheduled time)
