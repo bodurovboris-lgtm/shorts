@@ -63,3 +63,28 @@ Add new scene types when a topic needs them. Change the look between videos so t
 - published.md has one line per published or scheduled video (date, title, YouTube URL, time).
 - Use only these two upload routes. If an upload is refused or a connector is missing, don't try another host or
   account: send the user the video file, title, description and thumbnail to upload by hand, and say what failed.
+
+## Viral bar (user's order of 2026-12-28: raise the bar as high as possible)
+Nothing guarantees a viral video; these raise the odds. Quality comes before quantity: if there is no room to make both
+videos at this bar, ship one excellent video and tell the user.
+
+Before picking a story, every run:
+- Search the web for what is performing right now in history / mystery / "true story" Shorts (hooks, topics, formats).
+  Borrow the pattern, never copy a script, footage or another creator's video.
+- Read our own channel's numbers with Windsor get_data (youtube: views, likes, comments per video) and published.md.
+  Lean into the topics and hooks that did best; note in the message to the user what you learned.
+- Draft 3 story ideas and 3 opening lines for each; pick the one with the strongest "wait, what?" reaction.
+
+Script and edit:
+- Seconds 0-2: the most shocking claim AND a striking image already moving. No intro, no date first, no logo.
+- Open a question in the first line and answer it only near the end. Add a new twist or reveal every 8-10 s.
+- Change shot or camera every 1.5-3 s; something always moves (characters act, camera pushes, props react).
+- Big readable captions in the safe area; sound effects on every reveal; music builds to the payoff.
+- End on a line that flows back into the opening, so the video loops; finish with a question people want to answer.
+- Title: curiosity gap, plain words, under 60 characters if possible. Thumbnail: one face or object, 2-4 words.
+
+3D quality:
+- Every scene has depth (foreground, subject, background), moving light, particles or water where it fits, and
+  expressive characters with visible actions. No static or empty frames.
+- Before upload, look at stills of every scene at full size and a contact sheet; fix clipping, floating or hidden
+  objects, unreadable text and repeated shots. Add new models and effects when the story needs them.
