@@ -8,3 +8,4 @@
 - 2026-12-26 | He Sold a Country That Didn't Exist 🗺️ (Poyais, 3D film style) | not uploaded (daily limit); sent to user for manual upload, videos/2026-12-26-poyais.mp4
 - 2026-12-27 | He Was Struck by Lightning 7 Times… and Lived ⚡ (Roy Sullivan, 3D film style) | https://www.youtube.com/watch?v=-daJVnWEigM (published 2026-12-27 on user request, before the scheduled time)
 - 2026-12-28 | 3 Men Fooled Alcatraz With Fake Heads 🤯 (3D film style) | https://www.youtube.com/watch?v=0kqpR8hNAos (made public 2026-12-28 about 12:20 on user request)
+- 2026-12-28 | A Newspaper Found BAT PEOPLE on the Moon 🦇 (3D film style) | https://www.youtube.com/watch?v=-ch6In5_WRo (second upload of the day, via Zapier, on user request; queued for 2026-12-29, so nothing to publish that day)
