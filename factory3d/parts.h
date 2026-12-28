@@ -1097,6 +1097,126 @@ static void rollm(v3 p,H*h){float r=hypotf(p.x,p.z);float d=mx(r-.34f,fabsf(p.y)
  U(h,mx(fabsf(r-.125f)-.02f,fabsf(p.y)-.31f),M_LEATHER);U(h,box(p,V(.15f,-.1f,.355f),V(.19f,.19f,.006f),.004f),M_PAPER);}
 static void orbm(v3 p,H*h){U(h,sph(p,V(0,0,0),1.f),M_LAMP);}
 static void blobm(v3 p,H*h){U(h,sph(p,V(0,0,0),1.f),M_CLOTH);}
+/* ---------------- Jack the baboon and his railway (2026-12-28) ---------------- */
+static inline float furn(v3 p,float a){return (sinf(p.x*29+sinf(p.y*17)*2.2f)*sinf(p.y*23+p.z*11)*sinf(p.z*31+p.x*5)+.5f*sinf(p.x*61)*sinf(p.y*53+p.z*7)*sinf(p.z*57))*a;}
+static void bheadm(v3 p,H*h){ /* origin at neck, faces +z, about 1.6 high */
+ v3 a=V(fabsf(p.x),p.y,p.z);
+ float cr=ell(p,V(0,.78,-.08),V(.6,.58,.6));
+ float ruff=ell(a,V(.34,.52,-.14),V(.46,.52,.42));cr=smin(cr,ruff,.25f);
+ cr=smin(cr,cap(p,V(0,.1,-.08),V(0,.55,-.08),.34f,.42f),.2f);
+ cr=smin(cr,cap(a,V(.06,1.28,-.1),V(.2,1.42,-.34),.14f,.03f),.14f);
+ cr+=furn(p,.011f);
+ float eyeh=ell(a,V(.205,.86,.52),V(.16,.125,.2));cr=smax(cr,-eyeh,.05f);
+ U(h,cr,M_FUR);
+ /* bare face: orbits, long muzzle, brow ridge */
+ float face=ell(p,V(0,.74,.34),V(.38,.34,.24));
+ float muz=cap(p,V(0,.6,.42),V(0,.34,.98),.24f,.17f);
+ muz=smin(muz,ell(a,V(.1,.5,.72),V(.15,.12,.3)),.1f);
+ face=smin(face,muz,.14f);
+ face=smax(face,-eyeh,.04f);
+ face=smin(face,cap(a,V(.03,1.02,.6),V(.36,.97,.46),.085f,.06f),.07f);
+ face=smin(face,cap(p,V(0,.98,.6),V(0,.6,.86),.06f,.075f),.08f);
+ face=smax(face,-sph(a,V(.065,.4,1.14),.042f),.02f);
+ face=smax(face,-cap(a,V(0,.27,1.1),V(.2,.37,.76),.014f,.012f),.02f);
+ U(h,face,M_SKIN);
+ U(h,sph(a,V(.065,.4,1.105),.03f),M_IRON);
+ /* ears */
+ float ear=ell(a,V(.66,.86,-.1),V(.11,.2,.17));ear=smax(ear,-ell(a,V(.71,.86,-.03),V(.08,.13,.11)),.02f);U(h,ear,M_SKIN);
+ U(h,ell(a,V(.665,.86,-.06),V(.05,.11,.09)),M_LIP);
+}
+static void bjawm(v3 p,H*h){ /* lower jaw, hinge at the origin, extends +z */
+ float j=cap(p,V(0,0,0),V(0,-.03,.58),.16f,.09f);j=smin(j,ell(p,V(0,-.02,.18),V(.24,.12,.24)),.1f);j=smax(j,p.y-.035f,.02f);U(h,j,M_SKIN);
+ U(h,ell(p,V(0,.03,.34),V(.09,.02,.2)),M_TONGUE);v3 a=V(fabsf(p.x),p.y,p.z);
+ U(h,cap(a,V(.085,.02,.52),V(.082,.11,.53),.028f,.006f),M_TEETH);for(int i=0;i<3;i++)U(h,sph(a,V(.02f+i*.028f,.038f,.6f-i*.012f),.016f),M_TEETH);
+}
+static void btorsom(v3 p,H*h){ /* origin at the neck base, hips at y -2 */
+ v3 a=V(fabsf(p.x),p.y,p.z);
+ float c=ell(p,V(0,-.58,-.04),V(.72,.66,.54));
+ c=smin(c,ell(p,V(0,-1.35,.0),V(.5,.68,.42)),.3f);
+ c=smin(c,ell(p,V(0,-1.84,-.02),V(.54,.36,.46)),.24f);
+ c=smin(c,sph(a,V(.6,-.42,-.06),.27f),.2f);
+ c=smin(c,cap(p,V(0,.05,-.1),V(0,-.5,-.18),.34f,.5f),.2f);
+ c+=furn(p,.013f);
+ U(h,c,M_FUR);
+}
+static void bupm(v3 p,H*h){float d=cap(p,V(0,.02,0),V(0,-1.12,0),.25f,.16f);d=smin(d,sph(p,V(0,-.04,0),.28f),.1f);d+=furn(p,.01f);U(h,d,M_FUR);}
+static void bforem(v3 p,H*h){float d=cap(p,V(0,.02,0),V(0,-.94,0),.185f,.115f);d=smin(d,sph(p,V(0,-.18,0),.2f),.1f);d+=furn(p,.009f);U(h,d,M_FUR);
+ U(h,cap(p,V(0,-.9,0),V(0,-1.02,0),.108f,.1f),M_SKIN);}
+static void bthighm(v3 p,H*h){float d=cap(p,V(0,0,0),V(0,-.9,0),.34f,.2f);d=smin(d,sph(p,V(0,-.06,-.04),.36f),.12f);d+=furn(p,.01f);U(h,d,M_FUR);}
+static void bshinm(v3 p,H*h){float d=cap(p,V(0,0,0),V(0,-.86,0),.2f,.1f);d+=furn(p,.008f);U(h,d,M_FUR);
+ float f=ell(p,V(0,-.94,.16),V(.16,.1,.32));for(int i=-1;i<=1;i++)f=smin(f,cap(p,V(i*.08f,-.96f,.3f),V(i*.11f,-.99f,.56f),.05f,.035f),.04f);U(h,f,M_SKIN);}
+static void btailm(v3 p,H*h){ /* root at origin, goes back (-z), up, then drops */
+ float d=cap(p,V(0,0,0),V(0,.42,-.55),.16f,.13f);d=smin(d,cap(p,V(0,.42,-.55),V(0,.34,-1.05),.13f,.1f),.08f);
+ d=smin(d,cap(p,V(0,.34,-1.05),V(0,-.35,-1.38),.1f,.075f),.08f);d=smin(d,cap(p,V(0,-.35,-1.38),V(0,-1.0,-1.45),.075f,.1f),.06f);d+=furn(p,.008f);U(h,d,M_FUR);}
+static void trackm(v3 p,H*h){ /* 4 long along x, rail top at y .3 */
+ v3 a=V(p.x,p.y,fabsf(p.z));
+ for(int i=0;i<5;i++)U(h,box(a,V(-1.6f+i*.8f,.05f,0),V(.17f,.06f,1.05f),.02f),M_WOOD2);
+ U(h,box(a,V(0,.25f,.66f),V(2.04f,.045f,.07f),.015f),M_IRON);U(h,box(a,V(0,.16f,.66f),V(2.04f,.07f,.025f),.008f),M_IRON);U(h,box(a,V(0,.11f,.66f),V(2.04f,.025f,.09f),.008f),M_IRON);}
+static void leverm(v3 p,H*h){ /* pivot at origin, handle top at y 2.7 */
+ U(h,box(p,V(0,1.1f,0),V(.07f,1.2f,.045f),.02f),M_IRON);U(h,cap(p,V(0,2.05f,0),V(0,2.75f,0),.085f,.105f),M_BAND);U(h,sph(p,V(0,2.82f,0),.14f),M_GOLD);
+ U(h,cap(p,V(0,1.55f,.12f),V(0,2.25f,.16f),.03f,.03f),M_IRON);U(h,tor(p,V(0,1.5f,0),.1f,.035f),M_GOLD);U(h,cyl(V(p.x,p.z,p.y),V(0,0,0),.16f,.11f,.03f),M_GOLD);}
+static void leverbasem(v3 p,H*h){ /* frame for five levers spaced .72 */
+ U(h,box(p,V(0,-.1f,0),V(1.95f,.17f,.55f),.04f),M_WOOD);
+ v3 a=V(p.x,p.y,fabsf(p.z));U(h,box(a,V(0,.14f,.3f),V(1.9f,.1f,.07f),.02f),M_IRON);
+ for(int i=0;i<6;i++)U(h,box(a,V(-1.8f+i*.72f,.14f,0),V(.05f,.1f,.32f),.015f),M_IRON);
+ for(int i=0;i<10;i++)U(h,sph(a,V(-1.8f+i*.4f,.25f,.3f),.035f),M_GOLD);}
+static void sigpostm(v3 p,H*h){ /* base y 0, about 8 high */
+ U(h,cap(p,V(0,0,0),V(0,7.6f,0),.17f,.11f),M_WHITE);U(h,cyl(p,V(0,.3f,0),.34f,.3f,.06f),M_IRON);
+ for(int i=0;i<3;i++)U(h,tor(p,V(0,1.4f+i*1.3f,0),.165f-i*.012f,.04f),M_BAND);
+ U(h,cap(p,V(0,7.6f,0),V(0,8.05f,0),.13f,.02f),M_BAND);U(h,sph(p,V(0,8.15f,0),.11f),M_GOLD);
+ for(int s=-1;s<=1;s+=2)U(h,cap(p,V(s*.18f,.3f,-.34f),V(s*.18f,6.6f,-.34f),.028f,.028f),M_IRON);
+ for(int i=0;i<19;i++)U(h,cap(p,V(-.18f,.5f+i*.32f,-.34f),V(.18f,.5f+i*.32f,-.34f),.022f,.022f),M_IRON);
+ U(h,box(p,V(-.24f,6.5f,0),V(.16f,.24f,.16f),.05f),M_IRON);}
+static void sigarmm(v3 p,H*h){ /* pivot at origin, arm toward +x */
+ float d=box(p,V(1.15f,0,0),V(1.3f,.24f,.06f),.04f);U(h,d,M_BAND);U(h,box(p,V(1.85f,0,0),V(.14f,.255f,.072f),.01f),M_WHITE);
+ U(h,cyl(V(p.x,p.z,p.y),V(0,0,0),.2f,.12f,.03f),M_GOLD);v3 q=V(p.x+.42f,p.z,p.y);U(h,tor(q,V(0,0,0),.2f,.05f),M_IRON);U(h,cyl(q,V(0,0,0),.18f,.025f,.01f),M_LAMP);
+ U(h,cap(p,V(0,0,0),V(-.3f,0,0),.06f,.06f),M_IRON);}
+static void cabinm(v3 p,H*h){ /* signal cabin seen from inside the yard: back wall, posts, roof; floor top y 0 */
+ v3 a=V(fabsf(p.x),p.y,p.z);
+ U(h,box(p,V(0,-.14f,0),V(2.9f,.14f,1.6f),.04f),M_WOOD);
+ float wall=box(p,V(0,2.2f,-1.5f),V(2.8f,2.2f,.09f),.03f);wall=mx(wall,-box(p,V(0,2.75f,-1.5f),V(2.42f,1.0f,.4f),.04f));
+ wall+=(fabsf(fmodf(p.x+10,.42f)-.21f)<.018f?.018f:0);U(h,wall,M_HOUSE);
+ U(h,box(a,V(1.22f,2.75f,-1.5f),V(.04f,1.0f,.05f),.01f),M_FRAME);U(h,box(p,V(0,3.32f,-1.5f),V(2.42f,.03f,.05f),.01f),M_FRAME);
+ U(h,mx(box(p,V(0,2.75f,-1.44f),V(2.54f,1.12f,.07f),.02f),-box(p,V(0,2.75f,-1.44f),V(2.42f,1.0f,.3f),.02f)),M_FRAME);
+ U(h,box(a,V(2.78f,2.2f,1.45f),V(.13f,2.25f,.13f),.03f),M_WOOD2);U(h,box(a,V(2.78f,2.2f,-1.45f),V(.14f,2.25f,.14f),.03f),M_WOOD2);
+ U(h,box(p,V(0,4.45f,0),V(3.0f,.16f,1.75f),.05f),M_WOOD2);
+ float roof=mx(mx(p.y-4.6f-(3.4f-fabsf(p.x))*.42f,4.55f-p.y),mx(fabsf(p.x)-3.4f,fabsf(p.z)-2.0f));
+ U(h,roof+(fabsf(fmodf(p.x+10,.34f)-.17f)<.03f?.02f:0),M_ROOF);}
+static void trolleym(v3 p,H*h){ /* deck top y .75, pushed from -x */
+ U(h,box(p,V(0,.62f,0),V(1.25f,.11f,.72f),.04f),M_WOOD);v3 a=V(fabsf(p.x),p.y,fabsf(p.z));
+ U(h,box(a,V(1.24f,.62f,0),V(.04f,.13f,.74f),.01f),M_IRON);U(h,box(a,V(0,.5f,.55f),V(1.05f,.06f,.06f),.02f),M_IRON);
+ v3 q=V(a.x-.8f,p.z,p.y-.36f);U(h,tor(V(q.x,a.z-.66f,q.z),V(0,0,0),.29f,.07f),M_IRON);U(h,cyl(V(a.x-.8f,a.z-.66f,p.y-.36f),V(0,0,0),.1f,.09f,.03f),M_GOLD);
+ for(int s=-1;s<=1;s+=2)U(h,cap(p,V(-1.15f,.7f,s*.55f),V(-1.62f,2.15f,s*.55f),.055f,.055f),M_IRON);
+ U(h,cap(p,V(-1.62f,2.15f,-.66f),V(-1.62f,2.15f,.66f),.075f,.075f),M_WOOD2);}
+static void peglegm(v3 p,H*h){ /* trouser end and wooden leg, from the knee (origin) toward +z */
+ U(h,cap(p,V(0,0,-.05f),V(0,0,.25f),.3f,.27f),M_PANTS);U(h,tor(V(p.x,p.z,p.y),V(0,.25f,0),.24f,.055f),M_LEATHER);
+ float d=cap(p,V(0,0,.25f),V(0,0,1.55f),.17f,.085f);U(h,d,M_WOOD);U(h,cap(p,V(0,0,1.55f),V(0,0,1.66f),.11f,.11f),M_IRON);}
+static void acaciam(v3 p,H*h){ /* flat-topped thorn tree, about 6 high */
+ float t=cap(p,V(0,0,0),V(.15f,2.6f,0),.3f,.18f);t=smin(t,cap(p,V(.15f,2.6f,0),V(-1.2f,4.4f,.3f),.15f,.07f),.1f);t=smin(t,cap(p,V(.15f,2.6f,0),V(1.5f,4.6f,-.2f),.15f,.07f),.1f);t=smin(t,cap(p,V(.1f,2.2f,0),V(.2f,4.9f,.4f),.1f,.05f),.1f);U(h,t,M_TRUNK);
+ float c=ell(p,V(-1.3f,4.75f,.3f),V(1.5f,.45f,1.2f));c=smin(c,ell(p,V(1.55f,4.95f,-.2f),V(1.6f,.5f,1.3f)),.3f);c=smin(c,ell(p,V(.2f,5.3f,.3f),V(1.7f,.55f,1.4f)),.3f);
+ c+=(sinf(p.x*9+sinf(p.z*5))*sinf(p.y*11)*sinf(p.z*10))*.13f;U(h,c*.8f,M_LEAF2);}
+static void oxm(v3 p,H*h){ /* ox, faces +x */
+ v3 a=V(p.x,p.y,fabsf(p.z));
+ float b=ell(p,V(-.15,1.45,0),V(1.35f,.68f,.6f));b=smin(b,ell(p,V(.6f,1.7f,0),V(.6f,.6f,.52f)),.3f);
+ b=smin(b,cap(a,V(.72f,1.2f,.32f),V(.76f,.14f,.34f),.22f,.11f),.1f);b=smin(b,cap(a,V(-1.05f,1.25f,.32f),V(-1.16f,.14f,.34f),.22f,.11f),.1f);
+ b=smin(b,cap(p,V(.9f,1.75f,0),V(1.6f,1.7f,0),.42f,.27f),.2f);b=smin(b,cap(p,V(1.65f,1.72f,0),V(2.0f,1.28f,0),.28f,.17f),.1f);
+ b=smin(b,cap(p,V(-1.45f,1.75f,0),V(-1.72f,.75f,0),.07f,.04f),.04f);U(h,b,M_LEATHER);
+ U(h,cap(a,V(1.62f,1.95f,.2f),V(1.7f,2.1f,.62f),.09f,.06f),M_WAX);U(h,cap(a,V(1.7f,2.1f,.62f),V(1.95f,2.42f,.82f),.06f,.012f),M_WAX);
+ U(h,ell(a,V(1.55f,1.8f,.36f),V(.09f,.1f,.2f)),M_LEATHER);U(h,ell(p,V(2.02f,1.25f,0),V(.17f,.14f,.19f)),M_LIP);
+ U(h,sph(a,V(1.86f,1.72f,.2f),.07f),M_WHITE);U(h,sph(a,V(1.9f,1.72f,.25f),.042f),M_IRON);
+ U(h,cap(a,V(.76f,.18f,.34f),V(.78f,.06f,.35f),.13f,.15f),M_IRON);U(h,cap(a,V(-1.16f,.18f,.34f),V(-1.14f,.06f,.35f),.13f,.15f),M_IRON);}
+static void carriagem(v3 p,H*h){ /* ox wagon with a canvas hood, along x */
+ v3 a=V(fabsf(p.x),p.y,fabsf(p.z));
+ U(h,box(p,V(0,1.25f,0),V(1.9f,.3f,.75f),.05f),M_WOOD);U(h,box(a,V(0,1.62f,.76f),V(1.95f,.09f,.04f),.01f),M_BAND);
+ float hood=mx(mx(hypotf(p.y-1.7f,p.z)-.92f,-(hypotf(p.y-1.7f,p.z)-.82f)),mx(fabsf(p.x)-1.6f,1.62f-p.y));
+ hood+=(fabsf(fmodf(p.x+10,.8f)-.4f)<.05f?-.022f:0);U(h,hood*.8f,M_CANVAS);
+ v3 q=V(a.x-1.25f,p.y-.68f,a.z-.88f);U(h,tor(V(q.x,q.z,q.y),V(0,0,0),.6f,.08f),M_WOOD2);U(h,cyl(V(q.x,q.z,q.y),V(0,0,0),.14f,.1f,.03f),M_IRON);
+ for(int i=0;i<4;i++){float an=i*.785f;U(h,cap(q,V(cosf(an)*.6f,sinf(an)*.6f,0),V(-cosf(an)*.6f,-sinf(an)*.6f,0),.04f,.04f),M_WOOD);}
+ U(h,cap(p,V(1.9f,1.15f,0),V(3.3f,1.05f,0),.06f,.05f),M_WOOD2);}
+static void bottlem(v3 p,H*h){float r=hypotf(p.x,p.z);U(h,mx(r-.24f,fabsf(p.y-.4f)-.4f)-.02f,M_GLASS);U(h,cap(p,V(0,.78f,0),V(0,1.05f,0),.22f,.09f),M_GLASS);U(h,cap(p,V(0,1.05f,0),V(0,1.4f,0),.085f,.08f),M_GLASS);
+ U(h,cyl(p,V(0,1.45f,0),.095f,.05f,.02f),M_GOLD);U(h,mx(r-.268f,fabsf(p.y-.42f)-.2f),M_PAPER);}
+static void hipsm(v3 p,H*h){v3 a=V(fabsf(p.x),p.y,p.z);U(h,ell(p,V(0,-2.82f,-.03f),V(.97f,.6f,.66f)),M_PANTS);U(h,cap(a,V(.45f,-2.7f,-.05f),V(.46f,-3.2f,-.03f),.43f,.36f),M_PANTS);U(h,tor(V(p.x,p.y,p.z*1.45f),V(0,-2.42f,0),.84f,.085f),M_LEATHER);}
+static void flagpolem(v3 p,H*h){U(h,cap(p,V(0,0,0),V(0,3.6f,0),.06f,.045f),M_WOOD2);U(h,sph(p,V(0,3.68f,0),.1f),M_GOLD);}
 static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
  case 0:head(p,&h,q->a,q->b);break;case 1:eyeball(p,&h);break;case 2:lid_up(p,&h,q->a);break;case 3:lid_down(p,&h);break;case 4:brow(p,&h,q->a);break;
  case 5:hair(p,&h,q->a);break;case 6:facial(p,&h,q->a);break;case 7:hat(p,&h,q->a);break;case 8:torso(p,&h,q->a);break;case 9:neck(p,&h);break;
@@ -1108,7 +1228,7 @@ static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
  case 52:wallseg(p,&h);break;case 53:tower(p,&h);break;case 54:ridge(p,&h);break;case 55:peak(p,&h);break;case 56:claysoldier(p,&h);break;case 57:horse(p,&h);break;case 58:globe(p,&h);break;case 59:bowl(p,&h);break;case 60:brickm(p,&h);break;case 61:forerobe(p,&h);break;
  case 62:tajbody(p,&h);break;case 63:tajdome(p,&h);break;case 64:chhatri(p,&h);break;case 65:minaret(p,&h);break;case 66:plinth(p,&h);break;case 67:cypress(p,&h);break;case 68:bush(p,&h);break;case 69:fortwall(p,&h);break;case 70:jharokha(p,&h);break;case 71:cenotaph(p,&h);break;
  case 72:elebody(p,&h);break;case 73:eleleg(p,&h);break;case 74:eletrunk(p,&h);break;case 75:eleear(p,&h);break;case 76:birdbody(p,&h);break;case 77:birdwing(p,&h);break;case 78:thigh(p,&h);break;case 79:shin(p,&h);break;case 80:petal(p,&h);break;
- case 81:goldframe(p,&h);break;case 82:louvrebay(p,&h);break;case 83:louvrepav(p,&h);break;case 84:eiffel(p,&h);break;case 85:ironhook(p,&h);break;case 86:glasses(p,&h);break;case 87:coattail(p,&h);break;case 88:easel(p,&h);break;case 89:stairs(p,&h);break;case 90:doorleaf(p,&h);break;case 91:doorknob(p,&h);break;case 92:doorframe(p,&h);break;case 93:trunkbox(p,&h);break;case 94:trunklid(p,&h);break;case 95:bedm(p,&h);break;case 96:loco(p,&h);break;case 97:wagon(p,&h);break;case 98:trainwheel(p,&h);break;case 99:duomo(p,&h);break;case 100:campanile(p,&h);break;case 101:stanchion(p,&h);break;case 102:magnifier(p,&h);break;case 103:screwdriver(p,&h);break;case 104:gearw(p,&h,q->a);break;case 105:dialm(p,&h);break;case 106:pillarm(p,&h,q->a);break;case 107:lecternm(p,&h);break;case 108:ju52m(p,&h);break;case 109:apropm(p,&h);break;case 110:mugm(p,&h);break;case 111:firem(p,&h);break;case 112:ringm(p,&h);break;case 113:chunkm(p,&h);break;case 114:cuckoom(p,&h);break;case 115:islem(p,&h);break;case 116:cellhousem(p,&h);break;case 117:lighthousem(p,&h);break;case 118:watertowerm(p,&h);break;case 119:bridgem(p,&h);break;case 120:tubem(p,&h);break;case 121:cellfrontm(p,&h);break;case 122:spoonm(p,&h);break;case 123:ventm(p,&h);break;case 124:bellowsm(p,&h);break;case 125:concendm(p,&h);break;case 126:raftm(p,&h);break;case 127:raincoatm(p,&h);break;case 128:paddlem(p,&h);break;case 129:vestm(p,&h);break;case 130:chimneym(p,&h);break;case 131:pastem(p,&h);break;case 132:rollm(p,&h);break;case 133:orbm(p,&h);break;case 134:blobm(p,&h);break;case 135:moonballm(p,&h);break;case 136:batwingm(p,&h);break;case 137:beaverm(p,&h);break;case 138:ugoatm(p,&h);break;case 139:bisonm(p,&h);break;case 140:crystalm(p,&h);break;case 141:lensm(p,&h);break;case 142:scopem(p,&h);break;case 143:furtorsom(p,&h);break;}
+ case 81:goldframe(p,&h);break;case 82:louvrebay(p,&h);break;case 83:louvrepav(p,&h);break;case 84:eiffel(p,&h);break;case 85:ironhook(p,&h);break;case 86:glasses(p,&h);break;case 87:coattail(p,&h);break;case 88:easel(p,&h);break;case 89:stairs(p,&h);break;case 90:doorleaf(p,&h);break;case 91:doorknob(p,&h);break;case 92:doorframe(p,&h);break;case 93:trunkbox(p,&h);break;case 94:trunklid(p,&h);break;case 95:bedm(p,&h);break;case 96:loco(p,&h);break;case 97:wagon(p,&h);break;case 98:trainwheel(p,&h);break;case 99:duomo(p,&h);break;case 100:campanile(p,&h);break;case 101:stanchion(p,&h);break;case 102:magnifier(p,&h);break;case 103:screwdriver(p,&h);break;case 104:gearw(p,&h,q->a);break;case 105:dialm(p,&h);break;case 106:pillarm(p,&h,q->a);break;case 107:lecternm(p,&h);break;case 108:ju52m(p,&h);break;case 109:apropm(p,&h);break;case 110:mugm(p,&h);break;case 111:firem(p,&h);break;case 112:ringm(p,&h);break;case 113:chunkm(p,&h);break;case 114:cuckoom(p,&h);break;case 115:islem(p,&h);break;case 116:cellhousem(p,&h);break;case 117:lighthousem(p,&h);break;case 118:watertowerm(p,&h);break;case 119:bridgem(p,&h);break;case 120:tubem(p,&h);break;case 121:cellfrontm(p,&h);break;case 122:spoonm(p,&h);break;case 123:ventm(p,&h);break;case 124:bellowsm(p,&h);break;case 125:concendm(p,&h);break;case 126:raftm(p,&h);break;case 127:raincoatm(p,&h);break;case 128:paddlem(p,&h);break;case 129:vestm(p,&h);break;case 130:chimneym(p,&h);break;case 131:pastem(p,&h);break;case 132:rollm(p,&h);break;case 133:orbm(p,&h);break;case 134:blobm(p,&h);break;case 135:moonballm(p,&h);break;case 136:batwingm(p,&h);break;case 137:beaverm(p,&h);break;case 138:ugoatm(p,&h);break;case 139:bisonm(p,&h);break;case 140:crystalm(p,&h);break;case 141:lensm(p,&h);break;case 142:scopem(p,&h);break;case 143:furtorsom(p,&h);break;case 144:bheadm(p,&h);break;case 145:bjawm(p,&h);break;case 146:btorsom(p,&h);break;case 147:bupm(p,&h);break;case 148:bforem(p,&h);break;case 149:bthighm(p,&h);break;case 150:bshinm(p,&h);break;case 151:btailm(p,&h);break;case 152:trackm(p,&h);break;case 153:leverm(p,&h);break;case 154:leverbasem(p,&h);break;case 155:sigpostm(p,&h);break;case 156:sigarmm(p,&h);break;case 157:cabinm(p,&h);break;case 158:trolleym(p,&h);break;case 159:peglegm(p,&h);break;case 160:acaciam(p,&h);break;case 161:oxm(p,&h);break;case 162:carriagem(p,&h);break;case 163:bottlem(p,&h);break;case 164:flagpolem(p,&h);break;case 165:hipsm(p,&h);break;}
  return h;}
 static int make_parts(Part*P){int n=0;
  #define ADD(nm,f,a_,b_,x0,y0,z0,x1,y1,z1,v) do{Part*q=&P[n++];snprintf(q->name,32,nm);q->fn=f;q->a=a_;q->b=b_;q->lo[0]=x0;q->lo[1]=y0;q->lo[2]=z0;q->hi[0]=x1;q->hi[1]=y1;q->hi[2]=z1;q->vs=v;}while(0)
@@ -1209,4 +1329,26 @@ static int make_parts(Part*P){int n=0;
  ADD("bison",139,0,0,-2.0f,-.05f,-.85f,2.3f,2.95f,.85f,.025f);ADD("crystal",140,0,0,-.5f,-.05f,-.5f,.5f,3.06f,.5f,.018f);
  ADD("lens",141,0,0,-1.14f,-1.14f,-.18f,1.14f,1.14f,.18f,.012f);ADD("furtorso",143,0,0,-1.45f,-3.3f,-.85f,1.45f,.2f,.9f,.017f);
  ADD("scope",142,0,0,-.85f,-.85f,-3.2f,.85f,1.15f,2.7f,.022f);
+ ADD("bhead",144,0,0,-0.95f,-0.05f,-0.85f,0.95f,1.6f,1.3f,0.013f);
+ ADD("bjaw",145,0,0,-0.3f,-0.2f,-0.2f,0.3f,0.16f,0.72f,0.008f);
+ ADD("btorso",146,0,0,-1.0f,-2.3f,-0.75f,1.0f,0.45f,0.7f,0.016f);
+ ADD("bup",147,0,0,-0.36f,-1.34f,-0.36f,0.36f,0.34f,0.36f,0.015f);
+ ADD("bfore",148,0,0,-0.26f,-1.14f,-0.26f,0.26f,0.22f,0.26f,0.012f);
+ ADD("bthigh",149,0,0,-0.46f,-1.15f,-0.46f,0.46f,0.36f,0.42f,0.018f);
+ ADD("bshin",150,0,0,-0.3f,-1.08f,-0.3f,0.3f,0.24f,0.66f,0.012f);
+ ADD("btail",151,0,0,-0.24f,-1.2f,-1.62f,0.24f,0.62f,0.2f,0.016f);
+ ADD("track",152,0,0,-2.1f,-0.04f,-1.1f,2.1f,0.33f,1.1f,0.022f);
+ ADD("lever",153,0,0,-0.2f,-0.18f,-0.2f,0.2f,3.0f,0.22f,0.012f);
+ ADD("leverbase",154,0,0,-2.0f,-0.3f,-0.6f,2.0f,0.3f,0.6f,0.018f);
+ ADD("sigpost",155,0,0,-0.45f,-0.05f,-0.45f,0.45f,8.3f,0.4f,0.022f);
+ ADD("sigarm",156,0,0,-0.7f,-0.3f,-0.16f,2.5f,0.3f,0.16f,0.012f);
+ ADD("cabin",157,0,0,-3.45f,-0.32f,-2.05f,3.45f,6.1f,2.05f,0.032f);
+ ADD("trolley",158,0,0,-1.75f,0.0f,-0.85f,1.36f,2.26f,0.85f,0.018f);
+ ADD("pegleg",159,0,0,-0.34f,-0.34f,-0.4f,0.34f,0.34f,1.8f,0.012f);
+ ADD("acacia",160,0,0,-2.95f,-0.1f,-1.7f,3.25f,5.95f,1.8f,0.045f);
+ ADD("ox",161,0,0,-1.85f,-0.05f,-0.9f,2.3f,2.55f,0.9f,0.022f);
+ ADD("carriage",162,0,0,-2.05f,-0.02f,-1.05f,3.4f,2.75f,1.05f,0.025f);
+ ADD("bottle",163,0,0,-0.3f,-0.05f,-0.3f,0.3f,1.54f,0.3f,0.01f);
+ ADD("flagpole",164,0,0,-0.12f,-0.08f,-0.12f,0.12f,3.8f,0.12f,0.012f);
+ ADD("hips",165,0,0,-1.15f,-3.65f,-.75f,1.15f,-2.2f,.72f,.018f);
  return n;}

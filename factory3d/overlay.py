@@ -286,6 +286,11 @@ def plume(frame,x,y,t,k=1.0,h=460,color=(205,200,222),size=1.0,seed=0):
         lay=1-(1-lay)*(1-m)
     a=(cv2.resize(cv2.GaussianBlur(lay,(0,0),3.2),(W,H))*min(1,k))[...,None]
     frame[:]=(frame*(1-a)+np.array(color,np.float32)*a).astype(np.uint8)
+def ring(frame,x,y,r,color,k,w=12):
+    """a fading sound-wave circle"""
+    if k<=0:return
+    lay=frame.copy();cv2.circle(lay,(int(x),int(y)),int(r),color,max(2,int(w*(.4+k*.6))),cv2.LINE_AA)
+    cv2.addWeighted(lay,min(1,k),frame,1-min(1,k),0,frame)
 def apply(frame,ov,t):
     for o in ov:
         kind,a=o[0],o[1:]

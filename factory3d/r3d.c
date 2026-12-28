@@ -12,7 +12,7 @@
 #define SM 4096
 typedef struct{float p[3],n[3],ao,uv[2];int mat;}Vtx;
 typedef struct{char name[32];Vtx*v;int*t;int nv,nt,part,twosided;}Mesh;
-static Part parts[260];static int NPART;static Mesh meshes[320];static int NMESH;
+static Part parts[320];static int NPART;static Mesh meshes[400];static int NMESH;
 #define die(...) do{fprintf(stderr,__VA_ARGS__);exit(1);}while(0)
 /* ================= meshing (surface nets) ================= */
 static H pm(const Part*q,float x,float y,float z){return part_map(q,V(x,y,z));}
@@ -231,6 +231,8 @@ static v3 surface(const Inst*I,const Mesh*M,int mat,v3 p,float u,float v,v3 w,v3
  case M_CANVAS:{c=mul(c,.86f+.2f*vnoise(p.x*5,p.y*5,p.z*5)+.08f*vnoise(p.x*40,p.y*40,p.z*40));bumpa=.04f;bumpf=20;}break;
  case M_LEATHER:{c=mul(c,.8f+.4f*vnoise(p.x*9,p.y*9,p.z*9));bumpa=.06f;bumpf=30;}break;
  case M_PAPER:c=mul(c,.92f+.16f*vnoise(p.x*20,p.y*20,p.z*20));break;
+ case M_FUR:{float s=vnoise(p.x*58+sinf(p.y*9)*2.5f,p.y*14,p.z*58),s2=vnoise(p.x*130,p.y*34,p.z*130),m=vnoise(p.x*3.3f,p.y*3.3f,p.z*3.3f);c=mul(c,(.42f+.7f*s+.52f*s2)*(.78f+.42f*m));bumpa=.11f;bumpf=40; if(fn==146&&p.z>0){float k=clampf((1-hypotf(p.x/.46f,(p.y+1.15f)/.98f))*1.8f,0,1)*clampf(p.z*4,0,1);c=mul(c,1+.95f*k);c.z*=1+.12f*k;}
+   if(fn==144){float k=clampf((fabsf(p.x)-.22f)*5,0,1)*clampf((.72f-p.y)*4,0,1)*clampf((p.z+.25f)*4,0,1);c=mul(c,1+.8f*k);}}break;
  default:break;}
  if(bumpa>0){v3 q=mul(M->part>=0?p:w,bumpf);float e=.4f,c0=vnoise(q.x,q.y,q.z);
   v3 g=V((vnoise(q.x+e,q.y,q.z)-c0)/e,(vnoise(q.x,q.y+e,q.z)-c0)/e,(vnoise(q.x,q.y,q.z+e)-c0)/e);
@@ -319,6 +321,7 @@ static void light_pass(void){
   float rim=clampf(dot(n,R)*.9f+.3f,0,1)*fr*ao;if(m==M_COBBLE||m==M_SAND||m==M_GRASS||m==M_SEA||m==M_MARBLE)rim*=.12f;if(m==M_HAT)rim*=1.2f;
   col=add(col,mul(rimc,rim*(.35f+1.2f*mn(1,A.x+A.y+A.z))*.7f));
   if(m==M_HAT||m==M_HAIR)col=add(col,mul(A,fr*.9f));
+  if(m==M_FUR){col=add(col,mul(add(mul(A,1.6f),mul(rimc,.035f)),powf(1-nv,1.8f)*(.35f+.65f*ao)));}
   if(m==M_GOLD){float e=clampf(n.y*.5f+.5f,0,1);col=add(col,mul(V(A.x*(.15f+.5f*e),A.y*(.13f+.42f*e),A.z*(.12f+.3f*e)),1));}
   if(m==M_SEA||m==M_EYE){float f=.03f+.6f*powf(1-nv,4);if(m==M_EYE)f*=.3f;v3 sk=V(tolin(E[17])*.5f+tolin(E[14])*.5f,tolin(E[18])*.5f+tolin(E[15])*.5f,tolin(E[19])*.5f+tolin(E[16])*.5f);col=add(col,mul(sub(sk,col),f));}
   for(int k=0;k<4;k++){const float*pl=E+60+k*7;if(pl[6]<=0)continue;v3 d=sub(V(pl[0],pl[1],pl[2]),w);float l=len(d),r=pl[6];if(l>r*3)continue;d=mul(d,1/mx(l,1e-4f));
@@ -439,7 +442,7 @@ static void post(unsigned char*out){
 }
 static int rd(void*p,size_t n){return fread(p,1,n,stdin)==n;}
 int main(int argc,char**argv){
- static Part P[260];NPART=make_parts(P);memcpy(parts,P,sizeof P);
+ static Part P[320];NPART=make_parts(P);memcpy(parts,P,sizeof P);
  if(argc>1&&!strcmp(argv[1],"build")){
   for(int i=0;i<NPART;i++){build_part(&parts[i],&meshes[i]);meshes[i].part=i;fprintf(stderr,"%s %d\n",meshes[i].name,meshes[i].nt);}NMESH=NPART;save_all();return 0;}
  load_all();param_meshes();
