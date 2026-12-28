@@ -247,6 +247,45 @@ def bars(frame,k):
     if h<=0:return
     reg=frame[:h,:,:3]
     frame[:h,:,:3]=np.where(a>0,spr[off:,:,:3],(reg*(1-.35*min(1,k))).astype(np.uint8))
+@lru_cache(4)
+def _porthole(cx,cy,r):
+    y,x=np.mgrid[0:1920,0:1080].astype(np.float32);d=np.hypot(x-cx,y-cy)
+    dark=np.clip((d-r)/6+.5,0,1);ring=np.clip(1-np.abs(d-r-16)/18,0,1);edge=np.clip(1-(r-d)/130,0,1)*(1-dark)
+    return dark[...,None],ring,edge[...,None]
+def porthole(frame,k,cx=540,cy=960,r=520):
+    """the view through a telescope: black outside a brass-rimmed circle; k closes it in from wide open"""
+    if k<=0:return
+    rr=int(r+(1-min(1,k))*900)//4*4
+    dark,ring,edge=_porthole(cx,cy,rr)
+    f=frame.astype(np.float32)*(1-edge*.6)
+    f=f*(1-dark)+np.array((8,5,14),np.float32)*dark
+    sh=ring[...,None];y=np.linspace(1.25,.55,1920,dtype=np.float32)[:,None,None]
+    f=f*(1-sh)+np.array((214,164,62),np.float32)*y*sh
+    frame[:]=np.clip(f,0,255).astype(np.uint8)
+@lru_cache(None)
+def bubble_sprite(text,size,side):
+    f=F(size);w=int(f.getlength(text))+80;h=int(size*1.7)
+    im=Image.new('RGBA',(w+60,h+100),(0,0,0,0));d=ImageDraw.Draw(im)
+    tx=30+(w*.25 if side<0 else w*.75)
+    d.polygon([(tx-26,30+h-12),(tx+26,30+h-12),(tx+side*36,30+h+44)],fill=(255,250,236,255),outline=INK+(255,))
+    d.rounded_rectangle((30,30,30+w,30+h),radius=h//2,fill=(255,250,236,255),outline=INK+(255,),width=7)
+    d.rectangle((tx-20,30+h-18,tx+20,30+h-7),fill=(255,250,236,255))
+    d.text((30+w/2,30+h/2+2),text,font=f,anchor='mm',fill=INK+(255,))
+    return arr(shadowed(im,(6,10),9,.45))
+def bubble(frame,text,x,y,k,size=64,side=-1):
+    if k<=0:return
+    over(frame,bubble_sprite(text,size,side),x,y,back(k),0,cl(k*3))
+def plume(frame,x,y,t,k=1.0,h=460,color=(205,200,222),size=1.0,seed=0):
+    """a thick rising column of smoke from (x,y)"""
+    if k<=0:return
+    H,W=frame.shape[:2];lay=np.zeros((H//4,W//4),np.float32)
+    for i in range(13):
+        ph=(i/13+t*.3+seed*.37)%1
+        px=x+math.sin(ph*7+i+seed)*44*ph+ph*70;py=y-ph*h;rad=(18+ph*68)*size
+        m=np.zeros_like(lay);cv2.circle(m,(int(px/4),int(py/4)),int(rad/4)+1,float((1-ph)*min(1,ph*7)*.8),-1,cv2.LINE_AA)
+        lay=1-(1-lay)*(1-m)
+    a=(cv2.resize(cv2.GaussianBlur(lay,(0,0),3.2),(W,H))*min(1,k))[...,None]
+    frame[:]=(frame*(1-a)+np.array(color,np.float32)*a).astype(np.uint8)
 def apply(frame,ov,t):
     for o in ov:
         kind,a=o[0],o[1:]
