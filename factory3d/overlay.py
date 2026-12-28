@@ -136,6 +136,117 @@ def smoke(frame,x,y,t,k=1.0,n=14,seed=5):
         cv2.circle(lay,(int(px/4),int(py/4)),int((14+ph*34)/4)+1,int(190*(1-ph)),-1,cv2.LINE_AA)
     a=(cv2.resize(cv2.GaussianBlur(lay,(0,0),3),(frame.shape[1],frame.shape[0])).astype(np.float32)/255*k*.8)[...,None]
     frame[:]=(frame*(1-a)+np.array((70,66,74),np.float32)*a).astype(np.uint8)
+# ---- pocket watch (13 minutes) ----
+@lru_cache(None)
+def watch_face(r):
+    q=3;R=r*q;s=int(R*2.9);c=s//2
+    im=Image.new('RGBA',(s,s),(0,0,0,0));d=ImageDraw.Draw(im)
+    el=lambda rad,fill,dy=0:d.ellipse((c-rad,c-rad+dy,c+rad,c+rad+dy),fill=fill)
+    d.ellipse((c-R*.2,c-R*1.36,c+R*.2,c-R*.96),outline=(214,160,50,255),width=int(R*.08))
+    d.rounded_rectangle((c-R*.14,c-R*1.14,c+R*.14,c-R*.94),R*.05,fill=(240,188,66,255))
+    el(R*1.05,(24,10,30,255));el(R,(226,170,56,255));el(R*.94,(255,213,100,255));el(R*.87,(150,100,30,255));el(R*.83,(250,240,220,255))
+    for i in range(60):
+        a=i/60*2*math.pi;big=i%5==0;r0=R*(.64 if big else .73);r1=R*.78
+        d.line((c+math.sin(a)*r0,c-math.cos(a)*r0,c+math.sin(a)*r1,c-math.cos(a)*r1),fill=(30,16,34,255),width=int(R*(.045 if big else .016)))
+    return arr(shadowed(im,(12,24),18,.6))
+def watch(frame,mins,x,y,r,k,target=21*60+20,label=True,pulse=0.0):
+    """mins since midnight; the red wedge shows the time left until target"""
+    if k<=0:return
+    q=3;R=r*q;face=watch_face(r);s=face.shape[0];c=s//2
+    lay=Image.new('RGBA',(s,s),(0,0,0,0));d=ImageDraw.Draw(lay)
+    left=target-mins
+    if 0<left<=59.99:
+        a0=(mins%60)*6-90;d.pieslice((c-R*.62,c-R*.62,c+R*.62,c+R*.62),a0,a0+left*6,fill=(235,62,45,150))
+    def hand(a,ln,w,col):
+        d.line((c-math.sin(a)*R*.14,c+math.cos(a)*R*.14,c+math.sin(a)*ln,c-math.cos(a)*ln),fill=col,width=int(w))
+    hand((mins/720)*2*math.pi,R*.45,R*.09,(30,16,34,255));hand((mins%60)/60*2*math.pi,R*.72,R*.06,(30,16,34,255))
+    hand((mins*60%60)/60*2*math.pi,R*.76,R*.022,(200,40,34,255))
+    d.ellipse((c-R*.08,c-R*.08,c+R*.08,c+R*.08),fill=(226,170,56,255),outline=(30,16,34,255),width=int(R*.02))
+    a=face.copy();h=arr(lay);al=h[...,3:]/255;a=h+a*(1-al)
+    sc=k*(1+pulse)/q;small=cv2.resize(a,(int(s/q),int(s/q)),interpolation=cv2.INTER_AREA)
+    over(frame,small,x,y,k*(1+pulse),0,cl(k*1.4))
+    if label:
+        m=int(mins+1e-6);stamp_sprite_=timetag(f'{m//60:02d}:{m%60:02d}',int(r*.62),0<left<=13.01)
+        over(frame,stamp_sprite_,x,y+r*1.33,k*(1+pulse),0,cl(k*1.4))
+@lru_cache(64)
+def timetag(text,size,hot):
+    f=F(size);w=int(f.getlength('00:00'))+44;h=int(size*1.38)
+    im=Image.new('RGBA',(w+40,h+40),(0,0,0,0));d=ImageDraw.Draw(im)
+    d.rounded_rectangle((20,20,20+w,20+h),radius=16,fill=(24,10,30,235),outline=((235,62,45) if hot else (226,170,56))+(255,),width=5)
+    d.text((20+w/2,20+h/2+2),text,font=f,anchor='mm',fill=((255,120,100) if hot else (255,240,210))+(255,))
+    return arr(shadowed(im,(5,9),7,.5))
+def vignette_red(frame,k):
+    if k<=0:return
+    a=(_edge()*k)[...,None];frame[:]=(frame*(1-a)+np.array((190,20,10),np.float32)*a).astype(np.uint8)
+@lru_cache(None)
+def _edge():
+    y,x=np.mgrid[0:1920,0:1080].astype(np.float32);d=np.hypot((x-540)/760,(y-960)/1260);return np.clip((d-.55)/.45,0,1)*.85
+_FOG=None
+def fogbank(frame,t,alpha=.6,y0=900,y1=1920,color=(196,204,222)):
+    """slow drifting mist, drawn from one blurred noise tile"""
+    global _FOG
+    if _FOG is None:
+        import cv2
+        r=np.random.RandomState(7).rand(44,9).astype(np.float32)
+        a=cv2.resize(np.tile(r,(1,2)),(2160,1920),interpolation=cv2.INTER_CUBIC)
+        _FOG=np.clip((cv2.GaussianBlur(a,(0,0),18)-.28)*1.7,0,1)
+    h,w=frame.shape[:2]
+    yy=np.arange(h,dtype=np.float32)
+    band=np.clip((yy-y0)/260,0,1)*np.clip((y1-yy)/360,0,1)
+    a=np.zeros((h,w),np.float32)
+    for sp,off,gain in((60,0,1.0),(-35,500,.7)):
+        x=int(t*sp+off)%1080
+        a=a+_FOG[:h,x:x+w]*gain
+    a=np.clip(a*band[:,None]*alpha,0,.92)[:,:,None]
+    frame[...,:3]=(frame[...,:3]*(1-a)+np.array(color,np.float32)*a).astype(np.uint8)
+def glow(frame,x,y,r,color,k):
+    """soft additive light bloom"""
+    if k<=0:return
+    h,w=frame.shape[:2]
+    yy,xx=np.ogrid[0:h:8,0:w:8]
+    g=np.exp(-((xx-x)**2+(yy-y)**2)/(r*r)).astype(np.float32)*k
+    import cv2
+    g=cv2.resize(g,(w,h))[:,:,None]
+    frame[...,:3]=np.clip(frame[...,:3]+g*np.array(color,np.float32),0,255).astype(np.uint8)
+def vhs(frame,t):
+    """rewind look: scan lines and two tearing bands"""
+    frame[::6]=(frame[::6]*.62).astype(np.uint8)
+    for i in range(2):
+        y=int((t*(-900)+i*930)%1860);h=44
+        frame[y:y+h]=np.clip(np.roll(frame[y:y+h],34 if i else -46,axis=1).astype(np.int16)+38,0,255).astype(np.uint8)
+@lru_cache(None)
+def tag_sprite(text,size,color):
+    f=F(size);w=int(f.getlength(text))+66;h=int(size*1.5)
+    im=Image.new('RGBA',(w+40,h+40),(0,0,0,0));d=ImageDraw.Draw(im)
+    d.rounded_rectangle((20,20,20+w,20+h),radius=h//2,fill=(20,12,28,232),outline=color+(255,),width=5)
+    d.text((20+w/2,20+h/2+2),text,font=f,anchor='mm',fill=(255,240,210,255))
+    return arr(shadowed(im,(5,9),8,.5))
+def tag(frame,text,y,k,size=58,color=(255,196,61),cx=540):
+    if k<=0:return
+    q=cl(k);spr=tag_sprite(text,size,color);fit=min(1,1000/spr.shape[1])
+    over(frame,spr,cx,y-(1-back(q))*70,fit,0,cl(q*3))
+@lru_cache(None)
+def bars_sprite():
+    W,H=1080,1920;im=np.zeros((H,W,4),np.uint8)
+    xx=np.arange(W,dtype=np.float32)
+    for i in range(7):
+        cx=78+i*154;u=(xx-cx)/34;m=np.abs(u)<1
+        sh=np.sqrt(np.clip(1-u*u,0,1));light=14+92*sh**3+70*np.exp(-((u+.45)/.14)**2)
+        col=np.stack([light*.92,light*.95,light*1.12],1)
+        im[:,m,:3]=col[m].astype(np.uint8)[None];im[:,m,3]=255
+    for y in(150,1010,1760):
+        yy=np.arange(-30,31);sh=np.sqrt(np.clip(1-(yy/31.)**2,0,1))
+        for j,v in enumerate(sh):
+            im[y+j,:,:3]=(np.array([13,14,18])+np.array([80,82,95])*v**3).astype(np.uint8);im[y+j,:,3]=255
+    return im
+def bars(frame,k):
+    """a cell door slamming: k 0 = away above, 1 = shut"""
+    if k<=0:return
+    spr=bars_sprite();off=int((1-min(1,k))*1920)
+    a=spr[off:,:,3:4].astype(np.uint16);h=1920-off
+    if h<=0:return
+    reg=frame[:h,:,:3]
+    frame[:h,:,:3]=np.where(a>0,spr[off:,:,:3],(reg*(1-.35*min(1,k))).astype(np.uint8))
 def apply(frame,ov,t):
     for o in ov:
         kind,a=o[0],o[1:]

@@ -85,6 +85,6 @@ elif mode=='video':
     log=subprocess.run(['ffmpeg','-nostats','-i',STORY+'/mix.wav','-af','ebur128','-f','null','-'],capture_output=True,text=True,check=True).stderr
     gain=-14-float(re.findall(r'I:\s+(-?[\d.]+) LUFS',log)[-1])+1.5
     subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',STORY+'/seg/parts.txt','-i',STORY+'/mix.wav','-map','0:v','-map','1:a',
-        '-c:v','libx264','-preset','medium','-crf','19','-maxrate','14M','-bufsize','28M','-pix_fmt','yuv420p',
+        '-c:v','libx264','-preset','medium','-crf','17','-maxrate','16M','-bufsize','32M','-pix_fmt','yuv420p',
         '-af',f'volume={gain:.2f}dB,alimiter=limit=0.82:level=false','-ar','48000','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',STORY+'/video.mp4'],check=True)
     print('OK',STORY+'/video.mp4',round(DUR,2),'s',os.path.getsize(STORY+'/video.mp4')//1024,'KB')

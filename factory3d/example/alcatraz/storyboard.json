@@ -1,0 +1,64 @@
+{
+ "title": "Escape from Alcatraz",
+ "music": {
+  "quiet": [
+   0,
+   7,
+   9
+  ]
+ },
+ "scenes": [
+  {
+   "say": "June twelfth, nineteen sixty-two. A guard taps a sleeping prisoner on Alcatraz. His head falls off, and hits the floor.",
+   "hold": 0.5
+  },
+  {
+   "say": "Alcatraz was a fortress on a rock, surrounded by cold, fast water. Nobody was supposed to get out.",
+   "hold": 0.35
+  },
+  {
+   "say": "But Frank Morris, and the brothers John and Clarence Anglin, had a plan.",
+   "hold": 0.35
+  },
+  {
+   "say": "For months, they dug around the air vents in their cells, with sharpened spoons and a homemade drill.",
+   "hold": 0.35
+  },
+  {
+   "say": "They made fake heads from soap, toothpaste and toilet paper, with real hair from the barber shop.",
+   "hold": 0.35
+  },
+  {
+   "say": "Then, from more than fifty stolen raincoats, they built a raft.",
+   "hold": 0.35
+  },
+  {
+   "say": "To pump it up, they turned a musical instrument into a bellows.",
+   "hold": 0.3
+  },
+  {
+   "say": "On the night of June eleventh, they crawled through the walls, and climbed to the roof.",
+   "hold": 0.35
+  },
+  {
+   "say": "A fourth man, Allen West, could not open his vent in time. He was left behind.",
+   "hold": 0.4
+  },
+  {
+   "say": "The three men reached the shore, pushed off into the black water, and vanished.",
+   "hold": 0.7
+  },
+  {
+   "say": "Within two days, searchers found a packet of their letters in the bay. Later, a life vest washed up on a beach.",
+   "hold": 0.35
+  },
+  {
+   "say": "The FBI closed the case in nineteen seventy-nine. The U.S. Marshals are still looking for them.",
+   "hold": 0.45
+  },
+  {
+   "say": "So did they drown, or did they pull off the greatest escape of all time? Tell me what you think.",
+   "hold": 1.4
+  }
+ ]
+}

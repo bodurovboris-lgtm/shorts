@@ -7,12 +7,12 @@
 #include "parts.h"
 #define OW 1080
 #define OH 1920
-#define RW 1620
-#define RH 2880
-#define SM 2048
+#define RW 2160
+#define RH 3840
+#define SM 4096
 typedef struct{float p[3],n[3],ao,uv[2];int mat;}Vtx;
 typedef struct{char name[32];Vtx*v;int*t;int nv,nt,part,twosided;}Mesh;
-static Part parts[200];static int NPART;static Mesh meshes[240];static int NMESH;
+static Part parts[260];static int NPART;static Mesh meshes[320];static int NMESH;
 #define die(...) do{fprintf(stderr,__VA_ARGS__);exit(1);}while(0)
 /* ================= meshing (surface nets) ================= */
 static H pm(const Part*q,float x,float y,float z){return part_map(q,V(x,y,z));}
@@ -97,7 +97,7 @@ static void load_all(void){
    if(fread(M->v,sizeof(Vtx),M->nv,f)!=(size_t)M->nv||fread(M->t,12,M->nt,f)!=(size_t)M->nt)die("bad cache\n");M->part=i;M->twosided=0;}fclose(f);NMESH=n;}
 /* ================= frame data ================= */
 typedef struct{int mesh,pal,tex,deform,flags;float p[4],M[12];}Inst;
-static float E[96];static float*PAL;static int NPAL;static unsigned char*TEXD[64];static int TW[64],TH[64],NTEX;
+static float E[128];static float*PAL;static int NPAL;static unsigned char*TEXD[64];static int TW[64],TH[64],NTEX;
 static float lin8[256];
 static inline float tolin(float c){return powf(mx(c,0),2.2f);}
 static inline float hash3(int x,int y,int z){unsigned h=(unsigned)x*374761393u+(unsigned)y*668265263u+(unsigned)z*1274126177u;h=(h^(h>>13))*1103515245u;return (float)((h>>12)&4095)/4095.f;}
@@ -116,6 +116,7 @@ static void deform(const Inst*I,const Vtx*v,v3*p){
  if(I->deform==1){float k=v->uv[0];p->z+=sinf(k*7-t*6+v->uv[1]*2)*.14f*k;p->y+=sinf(k*5-t*5)*.06f*k-k*k*.08f;}
  else if(I->deform==3){float k=v->uv[0];p->y+=sinf(t*1.7f+I->p[0]+k*2)*.14f*k*k;p->z+=sinf(t*1.3f+I->p[0]*2)*.1f*k*k;}
  else if(I->deform==4){float b=sinf(v->uv[0]*3.14159f)*sinf(v->uv[1]*3.14159f);p->x+=b*(.14f*sinf(t*2.3f+v->uv[1]*3+I->p[0])+.06f*sinf(t*5+v->uv[0]*6));}
+ else if(I->deform==6){p->x+=(sinf(p->y*5.f+t*2.4f)+.45f*sinf(p->y*13.f-t*3.8f+p->x*.7f))*I->p[0];}
  else if(I->deform==5){p->z+=sinf(v->uv[0]*6+t*7+I->p[0])*I->p[1]+sinf(v->uv[1]*5-t*5)*I->p[1]*.5f;}
 }
 static void transform_inst(int i){
@@ -218,7 +219,9 @@ static v3 surface(const Inst*I,const Mesh*M,int mat,v3 p,float u,float v,v3 w,v3
  case M_LAMP:*emis=2.6f;break;
  case M_FLAME:{v3 fc=palc(I->pal,M_FLAME);if(fc.y<.5f){float tip=clampf(p.y*1.1f,0,1);*emis=1.9f-.7f*tip;c=V(1,tolin(fc.y)*(1.9f-1.5f*tip),tolin(fc.z));}else{*emis=3.6f;c=V(1,tolin(.75f)+.2f*(p.y<0),tolin(.35f));}}break;
  case M_STONE:case M_MARBLE:case M_ROCK:case M_MOUNT:{v3 q=M->part>=0?p:w;float m=vnoise(q.x*3,q.y*3,q.z*3),m2=vnoise(q.x*17,q.y*17,q.z*17);
-   c=mul(c,.78f+.3f*m+.14f*m2);if(mat==M_MARBLE){float vein=fabsf(sinf((q.x+q.z)*2.2f+m*5));if(vein<.09f)c=mul(c,.72f);
+   c=mul(c,.78f+.3f*m+.14f*m2);if(M->part>=0&&parts[M->part].fn>=62&&parts[M->part].fn<=71){c=mul(c,1.f/(.78f+.3f*m+.14f*m2)*(.93f+.09f*m+.04f*m2));
+      if(mat==M_MARBLE){float by_=p.y*3.4f,bx=(p.x+p.z)*2.1f+(((int)floorf(by_))&1)*.5f;if(by_-floorf(by_)<.045f||bx-floorf(bx)<.022f)c=mul(c,.86f);else c=mul(c,.95f+.1f*hash3((int)floorf(bx),(int)floorf(by_),11));}}
+    else if(mat==M_MARBLE){float vein=fabsf(sinf((q.x+q.z)*2.2f+m*5));if(vein<.09f)c=mul(c,.72f);
       if(M->part<0){int chk=((int)floorf(w.x*.9f)+(int)floorf(w.z*.9f))&1;if(chk)c=mul(c,.33f);}}
    if(mat==M_ROCK){bumpa=.25f;bumpf=9;}if(mat==M_STONE&&M->part<0){float by_=w.y*1.8f;float bx=w.x*1.1f+(((int)floorf(by_))&1)*.5f;if(by_-floorf(by_)<.05f||bx-floorf(bx)<.025f)c=mul(c,.55f);}}break;
  case M_CURTAIN:{float f=sinf(w.x*6.0f+sinf(w.x*1.7f)*2);c=mul(c,.55f+.5f*f*f);n->x+=cosf(w.x*6.0f+sinf(w.x*1.7f)*2)*.9f;}break;
@@ -250,6 +253,10 @@ static void gbuffer_pass(void){
     if(I->deform==2){float e=.12f,h0=seawave(w.x,w.z,E[59],I->p[0]);fnm=nrm(V(-(seawave(w.x+e,w.z,E[59],I->p[0])-h0)/e,1,-(seawave(w.x,w.z+e,E[59],I->p[0])-h0)/e));}n=fnm;}
   if(M->twosided&&dot(n,sub(w,eye))>0)n=mul(n,-1);
   float emis;v3 al=surface(I,M,mat,p,u,v,w,&n,&emis);
+  if(mat==M_SEA&&I->deform==2){float dist=len(sub(w,eye)),am=.34f*clampf(1-dist/75,0,1)+.05f;float t=E[59];
+    float e=.07f,ax=w.x*1.9f+t*.7f,az=w.z*2.3f-t*.9f,h0=vnoise(ax,t*.45f,az)+.5f*vnoise(ax*2.7f-t,t*.8f,az*2.7f);
+    float hx=vnoise(ax+e,t*.45f,az)+.5f*vnoise((ax+e)*2.7f-t,t*.8f,az*2.7f),hz_=vnoise(ax,t*.45f,az+e)+.5f*vnoise(ax*2.7f-t,t*.8f,(az+e)*2.7f);
+    n.x-=(hx-h0)/e*am*.5f;n.z-=(hz_-h0)/e*am*.5f;n=nrm(n);}
   if(mat==M_SEA){float h=w.y-I->M[7];float fo=clampf((h-.22f*I->p[0])*7,0,1)*vnoise(w.x*7,E[59]*2,w.z*7);fo*=clampf(I->p[0],0,1)*.6f;al=add(al,V(fo*.6f,fo*.65f,fo*.7f));}
   gal[q*3]=al.x;gal[q*3+1]=al.y;gal[q*3+2]=al.z;gn[q*3]=n.x;gn[q*3+1]=n.y;gn[q*3+2]=n.z;gm[q]=mat;gao[q]=ao;hdr[q*3]=emis;}
 }
@@ -318,6 +325,10 @@ static void light_pass(void){
     float att=1/(1+(l/r)*(l/r)*4);att*=clampf((r*3-l)/r,0,1);float nd=dot(n,d);float dif=(skin?clampf((nd+.4f)/1.4f,0,1):clampf(nd,0,1))*att*(.5f+.5f*ao);
     col=add(col,V(A.x*pl[3]*dif,A.y*pl[4]*dif,A.z*pl[5]*dif));
     v3 hh=nrm(add(d,Vv));float s=clampf(dot(n,hh),0,1);if(s>.5f){s=powf(s,gloss)*spec*att*.6f;col=add(col,V(pl[3]*s,pl[4]*s,pl[5]*s));}}
+  for(int k=0;k<2;k++){const float*B=E+96+k*10;if(B[6]<=0)continue;v3 v=sub(w,V(B[0],B[1],B[2]));float l=len(v);if(l>B[9]*1.5f||l<.05f)continue;
+    v=mul(v,1/l);float ca=dot(v,V(B[3],B[4],B[5]));float cc=B[6];if(ca<cc)continue;float ed=clampf((ca-cc)/(1-cc)*2.2f,0,1);
+    float att=ed/(1+(l/B[9])*(l/B[9])*2);float nd=clampf(-dot(n,v),0,1)*.8f+.2f;float g=att*nd*(B[7]>0||B[8]>0?1:1);
+    float cr=E[116+k*3],cg=E[117+k*3],cb=E[118+k*3];col=add(col,V((A.x+.04f)*cr*g*2.2f,(A.y+.04f)*cg*g*2.2f,(A.z+.04f)*cb*g*2.2f));}
   if(emis>0){col=add(mul(col,.25f),mul(A,emis));}
   if(m==M_CLOUD)col=add(mul(A,.55f),mul(col,.45f));
   float f=E[44]*clampf((z-E[42])/(E[43]-E[42]+1e-3f),0,1);if(emis>0)f*=.55f;
@@ -334,14 +345,52 @@ static void boxblur(float*a,float*t,int w,int h,int r){
  #pragma omp parallel for
  for(int x=0;x<w;x++){float s[3]={0,0,0};for(int y=-r;y<=r;y++){int Y=y<0?0:y>=h?h-1:y;for(int k=0;k<3;k++)s[k]+=t[(Y*w+x)*3+k];}
   for(int y=0;y<h;y++){for(int k=0;k<3;k++)a[(y*w+x)*3+k]=s[k]/(2*r+1);int i=y+r+1<h?y+r+1:h-1,o=y-r>0?y-r:0;for(int k=0;k<3;k++)s[k]+=t[(i*w+x)*3+k]-t[(o*w+x)*3+k];}}}
+/* ================= water reflections (screen space) ================= */
+static void reflect_pass(void){
+ const int w2=RW/2,h2=RH/2;static float*rf=NULL;if(!rf)rf=malloc(sizeof(float)*w2*h2*4);
+ int any=0;for(int i=0;i<ninst;i++)if(inst[i].deform==2){any=1;break;}if(!any)return;
+ #pragma omp parallel for schedule(dynamic,4)
+ for(int y=0;y<h2;y++)for(int x=0;x<w2;x++){float*o=rf+((size_t)y*w2+x)*4;o[3]=0;size_t q=(size_t)(y*2)*RW+x*2;
+  if(!gm[q]||gm[q]!=M_SEA||inst[ib[q]].deform!=2)continue;
+  float z=1/zb[q];v3 w=add(eye,mul(add(add(fw,mul(rt,(x*2+.5f-cx_)/focal)),mul(up,-(y*2+.5f-cy_)/focal)),z));v3 Vv=nrm(sub(eye,w));
+  v3 n=V(gn[q*3],gn[q*3+1],gn[q*3+2]);float nv=clampf(dot(n,Vv),0,1);v3 r=sub(mul(n,2*dot(n,Vv)),Vv);if(r.y<.015f)r.y=.015f+(.015f-r.y)*.4f;r=nrm(r);
+  float t=.25f,step=.22f;int hit=0;float c[3]={0,0,0};float jit=hash3(x,y,3);t+=step*jit;
+  for(int i=0;i<44;i++,t+=step,step*=1.13f){v3 d=sub(add(w,mul(r,t)),eye);float pz=dot(d,fw);if(pz<.5f)break;
+    int sx=(int)(cx_+focal*dot(d,rt)/pz),sy=(int)(cy_-focal*dot(d,up)/pz);if(sx<0||sx>=RW-1||sy<0||sy>=RH-1)break;
+    size_t p=(size_t)sy*RW+sx;if(zb[p]<=0||gm[p]==M_SEA)continue;float zs=1/zb[p];
+    if(pz>zs&&pz-zs<mx(1.1f,step*1.6f)){for(int k=0;k<3;k++)c[k]=(mn(hdr[p*3+k],6)+mn(hdr[(p+1)*3+k],6)+mn(hdr[(p+RW)*3+k],6)+mn(hdr[(p+RW+1)*3+k],6))*.25f;hit=1;break;}}
+  if(!hit){float pz=dot(r,fw);int sx=RW/2,sy=0;if(pz>.05f){float a=cx_+focal*dot(r,rt)/pz,b=cy_-focal*dot(r,up)/pz;sx=(int)clampf(a,0,RW-1);sy=(int)clampf(b,0,RH-1);}sky_color(sx,sy,c);}
+  float f=.14f+.72f*powf(1-nv,2.6f);o[0]=c[0];o[1]=c[1];o[2]=c[2];o[3]=f;}
+ #pragma omp parallel for schedule(dynamic,8)
+ for(int y=0;y<RH;y++)for(int x=0;x<RW;x++){size_t q=(size_t)y*RW+x;if(!gm[q]||gm[q]!=M_SEA||inst[ib[q]].deform!=2)continue;
+  const float*o=rf+((size_t)(y/2)*w2+x/2)*4;float f=o[3];if(f<=0)continue;for(int k=0;k<3;k++)hdr[q*3+k]=hdr[q*3+k]*(1-f*.75f)+o[k]*f;}
+}
+/* ================= light shafts ================= */
+#define BW (OW/4)
+#define BH (OH/4)
+static float beam[BW*BH*3],beamt[BW*BH*3];static int beam_on;
+static void beam_pass(void){
+ beam_on=0;for(int k=0;k<2;k++)if(E[96+k*10+6]>0&&(E[96+k*10+7]>0))beam_on=1;if(!beam_on)return;
+ #pragma omp parallel for schedule(dynamic,4)
+ for(int y=0;y<BH;y++)for(int x=0;x<BW;x++){float*o=beam+(y*BW+x)*3;o[0]=o[1]=o[2]=0;
+  int X=x*8+4,Y=y*8+4;size_t q=(size_t)Y*RW+X;v3 rd_=add(add(fw,mul(rt,(X+.5f-cx_)/focal)),mul(up,-(Y+.5f-cy_)/focal));float sc=len(rd_);v3 rd=mul(rd_,1/sc);
+  float tmax=zb[q]>0?sc/zb[q]:140;
+  for(int k=0;k<2;k++){const float*B=E+96+k*10;float inten=B[7],cc=B[6],L_=B[9];if(cc<=0||inten<=0)continue;v3 A=V(B[0],B[1],B[2]),D=V(B[3],B[4],B[5]);
+    float tn=sqrtf(mx(0,1-cc*cc))/cc;v3 C=add(A,mul(D,L_*.55f));float R=L_*sqrtf(.3025f+tn*tn);v3 oc=sub(eye,C);float b=dot(oc,rd),h=b*b-(dot(oc,oc)-R*R);if(h<=0)continue;h=sqrtf(h);
+    float t0=mx(.4f,-b-h),t1=mn(tmax,-b+h);if(t1<=t0)continue;const int N=56;float dt=(t1-t0)/N,acc=0,t=t0+dt*hash3(x,y,17+k);
+    for(int i=0;i<N;i++,t+=dt){v3 P=add(eye,mul(rd,t));v3 v=sub(P,A);float l=len(v);if(l<.05f||l>L_)continue;float ca=dot(v,D)/l;if(ca<cc)continue;
+      float ed=clampf((ca-cc)/(1-cc)*1.7f,0,1);ed*=ed*(3-2*ed);float fall=(1-l/L_)*(1.f/(1+l*.05f));
+      float dust=.6f+.8f*vnoise(P.x*.55f+E[59]*.6f,P.y*.55f-E[59]*.25f,P.z*.55f);acc+=ed*fall*dust*dt;}
+    acc*=inten*.11f;o[0]+=E[116+k*3]*acc;o[1]+=E[117+k*3]*acc;o[2]+=E[118+k*3]*acc;}}
+ boxblur(beam,beamt,BW,BH,1);
+}
 static inline float aces(float x){return (x*(2.51f*x+.03f))/(x*(2.43f*x+.59f)+.14f);}
 static void post(unsigned char*out){
  static float tmpq[540*960*3],tmpo[540*960*3];
  #pragma omp parallel for
- for(int y=0;y<OH;y++){int sy=(y/2)*3+(y&1);float wy0=(y&1)?.5f:1,wy1=(y&1)?1:.5f;
-  for(int x=0;x<OW;x++){int sx=(x/2)*3+(x&1);float wx0=(x&1)?.5f:1,wx1=(x&1)?1:.5f;float*o=full+((size_t)y*OW+x)*3;
-   size_t a=(size_t)sy*RW+sx,b=a+1,c=a+RW,d=c+1;
-   for(int k=0;k<3;k++)o[k]=(mn(hdr[a*3+k],6)*wx0*wy0+mn(hdr[b*3+k],6)*wx1*wy0+mn(hdr[c*3+k],6)*wx0*wy1+mn(hdr[d*3+k],6)*wx1*wy1)/2.25f;
+ for(int y=0;y<OH;y++){for(int x=0;x<OW;x++){float*o=full+((size_t)y*OW+x)*3;
+   size_t a=(size_t)(y*2)*RW+x*2,b=a+1,c=a+RW,d=c+1;
+   for(int k=0;k<3;k++)o[k]=(mn(hdr[a*3+k],6)+mn(hdr[b*3+k],6)+mn(hdr[c*3+k],6)+mn(hdr[d*3+k],6))*.25f;
    float iz=mx(zb[a],mx(zb[b],mx(zb[c],zb[d])));fz[y*OW+x]=iz>0?1/iz:1000;}}
  const int w=OW/2,h=OH/2;
  #pragma omp parallel for
@@ -365,6 +414,10 @@ static void post(unsigned char*out){
    float own=coc_of(fz[y*OW+x]);float near=mx(own,bl2[(iy*w+ix)*3]*2);float m=clampf((near-.7f)/2.2f,0,1);if(m<=0)continue;float*o=full+((size_t)y*OW+x)*3;
    for(int k=0;k<3;k++){float b=(blr[(iy*w+ix)*3+k]*(1-ax)+blr[(iy*w+ix1)*3+k]*ax)*(1-ay)+(blr[(iy1*w+ix)*3+k]*(1-ax)+blr[(iy1*w+ix1)*3+k]*ax)*ay;o[k]+=(b-o[k])*m;}}
  }
+ if(beam_on){
+  #pragma omp parallel for
+  for(int y=0;y<OH;y++)for(int x=0;x<OW;x++){float fx=mx(x*.25f-.375f,0),fy=mx(y*.25f-.375f,0);int ix=(int)fx,iy=(int)fy,ix1=ix+1<BW?ix+1:ix,iy1=iy+1<BH?iy+1:iy;if(ix>=BW)ix=BW-1;if(iy>=BH)iy=BH-1;if(ix1>=BW)ix1=BW-1;if(iy1>=BH)iy1=BH-1;float ax=fx-ix,ay=fy-iy;float*o=full+((size_t)y*OW+x)*3;
+   for(int k=0;k<3;k++)o[k]+=(beam[(iy*BW+ix)*3+k]*(1-ax)+beam[(iy*BW+ix1)*3+k]*ax)*(1-ay)+(beam[(iy1*BW+ix)*3+k]*(1-ax)+beam[(iy1*BW+ix1)*3+k]*ax)*ay;}}
  /* bloom */
  const int bw=OW/4,bh=OH/4;
  #pragma omp parallel for
@@ -386,7 +439,7 @@ static void post(unsigned char*out){
 }
 static int rd(void*p,size_t n){return fread(p,1,n,stdin)==n;}
 int main(int argc,char**argv){
- static Part P[200];NPART=make_parts(P);memcpy(parts,P,sizeof P);
+ static Part P[260];NPART=make_parts(P);memcpy(parts,P,sizeof P);
  if(argc>1&&!strcmp(argv[1],"build")){
   for(int i=0;i<NPART;i++){build_part(&parts[i],&meshes[i]);meshes[i].part=i;fprintf(stderr,"%s %d\n",meshes[i].name,meshes[i].nt);}NMESH=NPART;save_all();return 0;}
  load_all();param_meshes();
@@ -414,6 +467,6 @@ int main(int argc,char**argv){
   memset(zb,0,R*4);
   #pragma omp parallel for schedule(dynamic,1)
   for(int b=0;b<8;b++)raster_band(b*RH/8,(b+1)*RH/8);
-  shadow_pass();gbuffer_pass();ssao_pass();light_pass();post(out);
+  shadow_pass();gbuffer_pass();ssao_pass();light_pass();reflect_pass();beam_pass();post(out);
   fwrite(out,1,(size_t)OW*OH*3,stdout);fflush(stdout);}
  return 0;}

@@ -62,8 +62,9 @@ pal('old',SKIN=(.88,.6,.46),HAIR=(.82,.8,.77),COAT=(.5,.34,.2),VEST=(.33,.2,.12)
 pal('settler',SKIN=(.86,.57,.42),HAIR=(.42,.21,.08),COAT=(.2,.34,.3),VEST=(.36,.24,.14),BAND=(.72,.2,.1),HAT=(.32,.25,.2),LAPEL=(.22,.15,.1),EYE=(.34,.24,.14),PANTS=(.27,.24,.26))
 pal('woman',SKIN=(.94,.69,.55),HAIR=(.33,.17,.08),COAT=(.14,.34,.5),HAT=(.8,.55,.26),BAND=(.72,.2,.22),CLOTH2=(.9,.84,.7),EYE=(.32,.22,.12),LIP=(.74,.28,.28),CUFF=(.14,.34,.5),GEM=(.2,.3,.7))
 pal('child',SKIN=(.95,.7,.55),HAIR=(.7,.44,.16),COAT=(.55,.2,.12),VEST=(.24,.36,.2),BAND=(.16,.3,.6),LAPEL=(.14,.22,.12),EYE=(.22,.44,.66),PANTS=(.34,.25,.18))
+pal('ceau',SKIN=(.87,.6,.47),HAIR=(.83,.83,.83),EYE=(.28,.24,.2),COAT=(.06,.07,.1),LAPEL=(.1,.11,.16),BAND=(.66,.05,.07),CUFF=(.06,.07,.1),PANTS=(.09,.09,.12),FUR=(.13,.11,.1),GOLD=(.7,.6,.4))
 # ---------------- a frame ----------------
-ENVKEYS=96
+ENVKEYS=128
 class Frame:
     def __init__(s,env,t):
         s.env=env;s.inst=[];s.t=t
@@ -83,6 +84,10 @@ class Frame:
         E[54:57]=e.get('shadow_at',(0,-1,0));E[57]=e.get('shadow_size',7.5);E[58]=e.get('sat',1.08);E[59]=s.t
         for i,(p,c,r) in enumerate(e.get('points',[])[:4]):E[60+i*7:67+i*7]=(*p,*c,r)
         E[88]=e.get('flash',0);E[89]=e.get('grain',.022)
+        # up to two search lights: (apex, aim point, half angle in degrees, shaft strength, reach, colour)
+        for i,(p,aim,half,inten,reach,col) in enumerate(e.get('beams',[])[:2]):
+            d=np.array(aim,float)-np.array(p,float);d/=np.linalg.norm(d)
+            E[96+i*10:106+i*10]=(*p,*d,math.cos(math.radians(half)),inten,0,reach);E[116+i*3:119+i*3]=col
         return E.tobytes()+struct.pack('<i',len(s.inst))+b''.join(s.inst)
 class Renderer:
     def __init__(s,threads=2):
@@ -96,15 +101,24 @@ class Renderer:
         v=memoryview(b)
         while v:v=v[s.p.stdin.write(v):]
     def render(s,frame):
-        s.w(frame.bytes());n=OW*OH*3;buf=bytearray(n);v=memoryview(buf);got=0
-        while got<n:
-            k=s.p.stdout.readinto(v[got:])
-            if not k:raise RuntimeError('renderer stopped')
-            got+=k
+        data=frame.bytes();n=OW*OH*3
+        for attempt in range(4):
+            buf=bytearray(n);v=memoryview(buf);got=0
+            try:
+                s.w(data)
+                while got<n:
+                    k=s.p.stdout.readinto(v[got:])
+                    if not k:break
+                    got+=k
+            except BrokenPipeError:pass
+            if got==n:break
+            print('renderer restarted',flush=True);s.p.kill();s.p.wait();s.__init__()
+        else:raise RuntimeError('renderer stopped')
         return np.frombuffer(buf,np.uint8).reshape(OH,OW,3)
     def close(s):s.p.stdin.close();s.p.wait()
 # ---------------- characters ----------------
 WHO=dict(
+ ceau=dict(sh='o',pal='ceau',hair='hair6',hat=None,face=None,torso='torso_suit',upper='upper',fore='fore',brow='brow_thick'),
  gent=dict(sh='m',pal='gent',hair='hair0',hat='tophat',face='mus0',torso='torso_gent',upper='upper',fore='fore',brow='brow'),
  prince=dict(sh='m',pal='prince',hair='hair0',hat='crown',face='mus0',torso='torso_prince',upper='upper',fore='fore',brow='brow'),
  banker=dict(sh='m',pal='banker',hair='hair2',hat='tophat',face='mus1',torso='torso_banker',upper='upper',fore='fore',brow='brow_thick'),

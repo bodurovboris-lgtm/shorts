@@ -10,9 +10,12 @@ python3 with numpy, Pillow and OpenCV, and the Anton font. No GPU. A 47 s video 
 - r3d.c, parts.h  renderer and the signed-distance models (characters, props, buildings, trees)
 - example/poyais  a finished 12-scene story: read its scenes.py before writing a new one
 
+- example/alcatraz  the current quality bar (13 scenes, 76 s): water with reflections (mesh 'sea', deform=2), search
+  lights (env `beams`), date tags ('tag' overlay), cell-bar slam ('bars' overlay), painted textures in art.py
+
 ## Make one video
 1. Story folder outside the repo, e.g. /home/claude/daily/<date>/ with vo/ inside.
-2. storyboard.json as in example/poyais: 10-13 scenes of one spoken line each ("say", optional "hold"), 35-50 s,
+2. storyboard.json as in example/poyais: 10-13 scenes of one spoken line each ("say", optional "hold"), 60-80 s,
    "music": {"quiet":[scene numbers],"dark":[scene numbers]}.
 3. Voice each line with Speko audio_synthesize: voice "Edward", model "inworld-tts-2", speed 1.1,
    constraints {"allowedProviders":{"tts":["inworld"]}}, intent {"language":"en"}. Save as vo/00.wav, vo/01.wav ...
