@@ -31,7 +31,7 @@ Themes: red green blue purple orange teal night pink gold. Icons are emoji, or "
 Add new scene types when a topic needs them. Change the look between videos so they don't feel templated.
 
 ## Daily procedure (user's choice since 2026-12-28: TWO videos a day, public at 19:00 and 23:00 Europe/Sofia)
-- Slot 1 "19:00": the big video, 60-80 s. Slot 2 "23:00": a shorter one, about 40 s. Both in the 3D film style.
+- Slot 1 "19:00": the big video, 50-65 s. Slot 2 "23:00": a shorter one, 30-40 s. Both in the 3D film style.
 - One scheduled run a day (10:07 Sofia) makes TODAY's two videos and schedules both. There is no day-ahead buffer.
   The viewers are mostly English speakers: 19:00 / 23:00 Sofia is about 12:00 / 16:00 in New York.
 - Before making anything, check videos/queue.json and published.md: never make or upload a second video for a slot
@@ -88,3 +88,13 @@ Script and edit:
   expressive characters with visible actions. No static or empty frames.
 - Before upload, look at stills of every scene at full size and a contact sheet; fix clipping, floating or hidden
   objects, unreadable text and repeated shots. Add new models and effects when the story needs them.
+
+## vidIQ research (connected 2026-12-28)
+- Free plan: 150 credits a month, so at most ONE vidiq_outliers call a day (5 credits): contentType short,
+  language en, publishedWithin threeMonths, minViews 300000, a keyword about surprising true history stories.
+  Never use vidIQ generate tools for our videos. If credits run out, use web search.
+- Seen 2026-12-28: breakout Shorts tell ONE person's (or animal's) impossible story; titles like
+  "He ... for N YEARS 🤯" or "This ... Lived ... Without ..."; mostly 30-60 s; one clear character on screen from
+  the first frame. So aim video 1 at 50-65 s and video 2 at 30-40 s. Health and medical stories stay forbidden.
+- Idea backlog (verify facts first, check published.md): Jack the baboon who worked railway signals in South Africa;
+  Emperor Norton, self-declared Emperor of the United States; Victor Lustig who "sold" the Eiffel Tower.
