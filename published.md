@@ -7,4 +7,4 @@
 - 2026-12-26 | 6 Minutes of Darkness Is Coming in 2027 🌑 | not uploaded (daily limit); sent to user for manual upload, videos/2026-12-26-2.mp4
 - 2026-12-26 | He Sold a Country That Didn't Exist 🗺️ (Poyais, 3D film style) | not uploaded (daily limit); sent to user for manual upload, videos/2026-12-26-poyais.mp4
 - 2026-12-27 | He Was Struck by Lightning 7 Times… and Lived ⚡ (Roy Sullivan, 3D film style) | https://www.youtube.com/watch?v=-daJVnWEigM (published 2026-12-27 on user request, before the scheduled time)
-- 2026-12-28 | 3 Men Fooled Alcatraz With Fake Heads 🤯 (3D film style) | https://www.youtube.com/watch?v=0kqpR8hNAos (scheduled 12:30 Europe/Sofia)
+- 2026-12-28 | 3 Men Fooled Alcatraz With Fake Heads 🤯 (3D film style) | https://www.youtube.com/watch?v=0kqpR8hNAos (made public 2026-12-28 about 12:20 on user request)
