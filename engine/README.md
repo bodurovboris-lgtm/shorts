@@ -30,31 +30,36 @@ The "Make one video" and "Scene types" sections below belong to the oldest engin
 Themes: red green blue purple orange teal night pink gold. Icons are emoji, or "GOLDRING". Top-level: snow, bells, bpm, seed.
 Add new scene types when a topic needs them. Change the look between videos so they don't feel templated.
 
-## Daily procedure (user's choice since 2026-12-28: publish early, every day)
-- 1 video a day in the 3D film style. Each video is made ONE DAY AHEAD and published early the next day.
-- The free Windsor plan allows 1 YouTube upload a day; the count resets at midnight Pacific (about 10:00 Europe/Sofia),
-  so never upload before 10:00 Sofia.
-- Every run, in this order:
-  A. PUBLISH: take the oldest entry in videos/queue.json with "uploaded": null and "date" <= today. First check the
-     Windsor youtube action history and published.md: if a video already went up today (Sofia date, after 10:00), upload
-     nothing. Otherwise upload it with privacy_status public (no publish_at), then set its thumbnail, set "uploaded" to
-     the YouTube URL, add the line to published.md, commit and push. Upload exactly one video per day.
-  B. PREPARE TOMORROW: make one new video (dated tomorrow) unless the queue already has an unpublished one for
-     tomorrow or later. Put videos/<tomorrow>.mp4 (under 90 MB) and .jpg in the repo, add the queue entry, commit, push.
-     Send it to the user with title and description and say it goes public tomorrow a little after 10:00, unless they
-     say no.
-- The user can cancel or change the queued video any time before it is published.
-- Quality bar: factory3d/example/alcatraz (60-80 s, living water, search lights, scene transitions, cutaways, big
-  hook in the first 5 seconds). Keep that level or better. Read its scenes.py before writing a new story.
+## Daily procedure (user's choice since 2026-12-28: TWO videos a day, public at 19:00 and 23:00 Europe/Sofia)
+- Slot 1 "19:00": the big video, 60-80 s. Slot 2 "23:00": a shorter one, about 40 s. Both in the 3D film style.
+- One scheduled run a day (10:07 Sofia) makes TODAY's two videos and schedules both. There is no day-ahead buffer.
+  The viewers are mostly English speakers: 19:00 / 23:00 Sofia is about 12:00 / 16:00 in New York.
+- Before making anything, check videos/queue.json and published.md: never make or upload a second video for a slot
+  that already has one today. An unpublished queue entry with "uploaded": null is used first.
+- For each slot: make the video, put videos/<today>-1.mp4 / -2.mp4 (under 90 MB) and .jpg in the repo, add the queue
+  entry with "date" and "slot", commit, push. Finish and upload slot 1 before starting slot 2.
+- Upload slot 1 with Windsor.ai (youtube upload_video, account 260076): privacy_status private,
+  publish_at <today>T19:00:00 with the current Sofia offset (+02:00 winter, +03:00 summer), category_id 27,
+  made_for_kids false; then set the thumbnail. Windsor's free plan allows ONE upload a day; the count resets at
+  midnight Pacific (about 10:00 Sofia), so never upload before 10:00. It accepts at most 100 MB.
+- Upload slot 2 with Zapier (YouTube app, action upload_video): privacy_status private, category_id 27,
+  made_for_kids false, video and thumbnail as raw.githubusercontent URLs. Check first with find_channel that the
+  connected channel is "Barely Believable" (UCEAJWy-lgHBGK37EmTl2S_w). Do NOT pass publish_at to Zapier
+  (partner accounts only). Then schedule it with Windsor youtube_update_video_details:
+  video_id, publish_at <today>T23:00:00 with the Sofia offset.
+- If a slot's publish time has already passed, don't publish late on your own: keep it private and tell the user.
+- After each upload set "uploaded" to the YouTube URL, add the line to published.md (with the publish time), commit, push.
+- Send both videos to the user with titles; say they go public at 19:00 and 23:00 unless the user says no.
+  "No" means: set that video's privacy_status to private (Windsor youtube_update_video_details) so it is not published.
+- Quality bar: factory3d/example/alcatraz (living water, search lights, scene transitions, cutaways, big hook in the
+  first 5 seconds). Keep that level or better. Read its scenes.py before writing a new story.
 - Stories: surprising TRUE stories like Poyais - historical cons and hoaxes, strange money, lost bets, odd inventions,
   unbelievable events. Open with a hook, end with a question. Read published.md first; never repeat a story.
 - Allowed: documented history about people long dead, including old frauds, told factually.
   Never: living people, recent news tragedies, politics, war, violent crime or gore, health or medicine, financial advice,
   brand characters or logos, song lyrics, anything sexual. Verify every fact and number against reliable sources.
-- Upload settings: video_url https://raw.githubusercontent.com/bodurovboris-lgtm/shorts/main/videos/<file>,
-  account 260076, category 27, made_for_kids false. Windsor accepts at most 100 MB.
+- Video URL: https://raw.githubusercontent.com/bodurovboris-lgtm/shorts/main/videos/<file>
 - Title under 80 characters. Description: 2 sentences, sources, "AI voice.", 4-5 hashtags including #Shorts.
-- Windsor's free plan allows 1 YouTube upload a day. If an upload is refused for the limit, don't retry or work around it:
-  send that video to the user with its title, description and thumbnail to upload by hand.
-- published.md has one line per published video (date, title, YouTube URL).
-- If anything fails, don't use another host or account: send the user the video files and say what failed.
+- published.md has one line per published or scheduled video (date, title, YouTube URL, time).
+- Use only these two upload routes. If an upload is refused or a connector is missing, don't try another host or
+  account: send the user the video file, title, description and thumbnail to upload by hand, and say what failed.
