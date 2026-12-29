@@ -169,7 +169,7 @@ def character(F,who,root,t,e=None,turn=0,nod=0,tilt=0,look=(0,0),arms=None,talk=
     F.add(c['torso'],TR,P)
     F.add('neck',R,P)
     hb=.012*br*breathe
-    H=R@T(0,.35+hb,0)@Ry(turn+.035*wob(t,seed,.7))@Rx(nod+.02*wob(t,seed+2,.9))@Rz(tilt+.025*wob(t,seed+4,.6))
+    H=R@T(0,.35+hb,0)@Ry(turn+.035*wob(t,seed,.7))@Rx(nod+.02*wob(t,seed+2,.9))@Rz(tilt+.025*wob(t,seed+4,.6))@S(c.get('headsc',1.0))   # headsc > 1: child proportions
     F.add(f'head_{sh}{mouth}',H,P)
     if c['hair']:F.add(c['hair'],H,P)
     fm=facemesh if facemesh is not None else c['face']
@@ -183,7 +183,7 @@ def character(F,who,root,t,e=None,turn=0,nod=0,tilt=0,look=(0,0),arms=None,talk=
     bl=blink(t,seed*11)
     gx=look[0]+.035*(hsh(int(t*1.7+seed*9))-.5);gy=look[1]+.025*(hsh(int(t*1.3+seed*5))-.5)
     for side in(-1,1):
-        op=lid*bl*(1-wink if side>0 else 1)
+        op=lid*c.get('lid',1.0)*bl*(1-wink if side>0 else 1)
         th_up=.12-op*.56;th_dn=.55-squint*.28-max(0,.3-op)*.9-(.2*wink if side>0 else 0)
         C=H@T(side*.3,.82,.6)@S(es)
         F.add('eye',C@Ry(gx-side*.025)@Rx(-gy),P,cast=False)

@@ -209,6 +209,17 @@ static void hat(v3 p,H*h,int kind){
   U(h,mx(mx(ell(q,V(0,1.14f,0),V(.8f,.95f,.8f)),1.62f-q.y+fabsf(q.x)*.34f),.2f-q.z),M_HAIR);
   U(h,cap(q,V(0,2.06f,.35f),V(0,1.72f,.76f),.018f,.018f),M_GOLD);U(h,sph(q,V(0,1.66f,.8f),.07f),M_GEM);U(h,sph(q,V(0,1.56f,.79f),.045f),M_WHITE);
   v3 e=V(fabsf(q.x),q.y,q.z);U(h,sph(e,V(.78f,.72f,.12f),.065f),M_GOLD);U(h,cap(e,V(.78f,.72f,.12f),V(.8f,.5f,.14f),.018f,.018f),M_GOLD);U(h,sph(e,V(.8f,.44f,.14f),.085f),M_GEM);
+ }else if(kind==17){ /* tall beaver hat with gold band, rosette and a big feather plume */
+  float r=.66f+clampf((q.y-1.9f)*.07f,0,.07f);U(h,cyl(q,V(0,2.27f,-.05f),r,.47f,.1f),M_HAT);
+  v3 tb=V(q.x,q.y-q.x*q.x*.08f,q.z);U(h,cyl(tb,V(0,1.82f,-.03f),.96f,.04f,.035f),M_HAT);U(h,tor(tb,V(0,1.82f,-.03f),.94f,.045f),M_HAT);
+  U(h,cyl(q,V(0,1.99f,-.05f),r+.015f,.13f,.01f),M_GOLD);
+  U(h,sph(q,V(-.3f,2.06f,.62f),.19f),M_BAND);U(h,sph(q,V(-.3f,2.06f,.78f),.085f),M_GOLD);
+  float fz=sinf(q.x*47+q.y*31)*sinf(q.y*53-q.z*29)*.022f;
+  v3 a0=V(-.42f,2.12f,.52f),a1=V(-.82f,2.92f,.34f),a2=V(-.6f,3.42f,-.05f),a3=V(-.14f,3.52f,-.34f);
+  float f=cap(q,a0,a1,.06f,.2f);f=smin(f,cap(q,a1,a2,.2f,.19f),.06f);f=smin(f,cap(q,a2,a3,.19f,.03f),.06f);U(h,(f+fz)*.8f,M_WHITE);
+  v3 b0=V(-.46f,2.12f,.42f),b1=V(-1.05f,2.68f,.12f),b2=V(-1.2f,3.05f,-.25f);
+  float g=smin(cap(q,b0,b1,.05f,.15f),cap(q,b1,b2,.15f,.03f),.05f);U(h,(g+fz)*.8f,M_GEM);
+  U(h,sph(q,V(-1.04f,2.74f,.22f),.09f),M_GOLD);
  }else{ /* lady hat with feather */
   v3 t=V(q.x,q.y-q.z*.14f+q.x*.06f,q.z);
   U(h,cyl(t,V(0,1.94,-.12),1.32f,.04f,.035f),M_HAT);U(h,ell(t,V(0,2.06,-.12),V(.66,.42,.66)),M_HAT);
@@ -1351,4 +1362,5 @@ static int make_parts(Part*P){int n=0;
  ADD("bottle",163,0,0,-0.3f,-0.05f,-0.3f,0.3f,1.54f,0.3f,0.01f);
  ADD("flagpole",164,0,0,-0.12f,-0.08f,-0.12f,0.12f,3.8f,0.12f,0.012f);
  ADD("hips",165,0,0,-1.15f,-3.65f,-.75f,1.15f,-2.2f,.72f,.018f);
+ ADD("plumehat",7,17,0,-1.4f,1.6f,-1.1f,1.15f,3.75f,1.1f,.013f);
  return n;}
