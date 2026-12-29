@@ -10,3 +10,4 @@
 - 2026-12-28 | 3 Men Fooled Alcatraz With Fake Heads 🤯 (3D film style) | https://www.youtube.com/watch?v=0kqpR8hNAos (made public 2026-12-28 about 12:20 on user request)
 - 2026-12-28 | A Newspaper Found BAT PEOPLE on the Moon 🦇 (3D film style) | https://www.youtube.com/watch?v=-ch6In5_WRo (second upload of the day, via Zapier, on user request; queued for 2026-12-29, so nothing to publish that day)
 - 2026-12-28 | This Railway Worker Was a BABOON 🐒🚂 (Jack, 3D film style) | https://www.youtube.com/watch?v=sOuUkz-_nqI (uploaded via Zapier; made public 2026-12-28 about 14:50 on user request)
+- 2026-12-29 | He Declared Himself Emperor of America 👑 (Emperor Norton, 3D film style) | https://www.youtube.com/watch?v=R6plupFczSo (scheduled 2026-12-29 19:00 Sofia, uploaded via Windsor)
