@@ -12,7 +12,7 @@
 #define SM 4096
 typedef struct{float p[3],n[3],ao,uv[2];int mat;}Vtx;
 typedef struct{char name[32];Vtx*v;int*t;int nv,nt,part,twosided;}Mesh;
-static Part parts[320];static int NPART;static Mesh meshes[400];static int NMESH;
+static Part parts[512];static int NPART;static Mesh meshes[640];static int NMESH;
 #define die(...) do{fprintf(stderr,__VA_ARGS__);exit(1);}while(0)
 /* ================= meshing (surface nets) ================= */
 static H pm(const Part*q,float x,float y,float z){return part_map(q,V(x,y,z));}
@@ -103,7 +103,7 @@ static void load_all(void){
    if(fread(M->v,sizeof(Vtx),M->nv,f)!=(size_t)M->nv||fread(M->t,12,M->nt,f)!=(size_t)M->nt)die("bad cache\n");M->part=i;M->twosided=0;}fclose(f);NMESH=n;}
 /* ================= frame data ================= */
 typedef struct{int mesh,pal,tex,deform,flags;float p[4],M[12];}Inst;
-static float E[128];static float*PAL;static int NPAL;static unsigned char*TEXD[160];static int TW[160],TH[160],NTEX;
+static float E[256];static float*PAL;static int NPAL;static unsigned char*TEXD[160];static int TW[160],TH[160],NTEX;
 static float lin8[256];
 static inline float tolin(float c){return powf(mx(c,0),2.2f);}
 static inline float hash3(int x,int y,int z){unsigned h=(unsigned)x*374761393u+(unsigned)y*668265263u+(unsigned)z*1274126177u;h=(h^(h>>13))*1103515245u;return (float)((h>>12)&4095)/4095.f;}
@@ -417,6 +417,81 @@ static void beam_pass(void){
     acc*=inten*.11f;o[0]+=E[116+k*3]*acc;o[1]+=E[117+k*3]*acc;o[2]+=E[118+k*3]*acc;}}
  boxblur(beam,beamt,BW,BH,1);
 }
+/* ================= volumes: smoke, fire, glowing air, ground fog ================= */
+#define NV 8
+#define VW (OW/3)
+#define VH (OH/3)
+#define N3 64
+static float noise3[N3*N3*N3];static float vol[VW*VH*4],vz[VW*VH];static int vol_on;
+static void noise_init(void){for(int z=0;z<N3;z++)for(int y=0;y<N3;y++)for(int x=0;x<N3;x++)noise3[(z*N3+y)*N3+x]=hash3(x+11,y+23,z+37);}
+static inline float n3(float x,float y,float z){
+ int ix=(int)floorf(x),iy=(int)floorf(y),iz=(int)floorf(z);float fx=x-ix,fy=y-iy,fz=z-iz;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);fz=fz*fz*(3-2*fz);
+ int x0=ix&(N3-1),x1=(ix+1)&(N3-1),y0=(iy&(N3-1))*N3,y1=((iy+1)&(N3-1))*N3,z0=(iz&(N3-1))*N3*N3,z1=((iz+1)&(N3-1))*N3*N3;
+ float a=noise3[z0+y0+x0]+(noise3[z0+y0+x1]-noise3[z0+y0+x0])*fx,b=noise3[z0+y1+x0]+(noise3[z0+y1+x1]-noise3[z0+y1+x0])*fx;
+ float c=noise3[z1+y0+x0]+(noise3[z1+y0+x1]-noise3[z1+y0+x0])*fx,d=noise3[z1+y1+x0]+(noise3[z1+y1+x1]-noise3[z1+y1+x0])*fx;
+ float e=a+(b-a)*fy,f=c+(d-c)*fy;return e+(f-e)*fz;}
+static inline float fbm3(float x,float y,float z){return n3(x,y,z)*.56f+n3(x*2.03f+7,y*2.03f,z*2.03f)*.29f+n3(x*4.11f,y*4.11f+3,z*4.11f)*.15f;}
+/* V: type, centre, radii, density, colour, strength, noise scale, rise speed */
+static inline float vol_dens(const float*V_,v3 P,float*hq){
+ int type=(int)V_[0];float qx=(P.x-V_[1])/V_[4],qy=(P.y-V_[2])/V_[5],qz=(P.z-V_[3])/V_[6];float h=clampf(qy*.5f+.5f,0,1);*hq=h;
+ if(qy<-1.15f||qy>1.15f)return 0;
+ float sc=V_[12],t=E[59]*V_[13];
+ if(type==1){ /* smoke: a billowing plume, narrow at the bottom */
+  float w=.45f+.62f*h;float r2=(qx*qx+qz*qz)/(w*w)+qy*qy*qy*qy;if(r2>1.7f)return 0;
+  float wx=(n3(P.x*sc*.5f,P.y*sc*.5f-t*.5f,P.z*sc*.5f)-.5f)*1.6f;
+  float nz=fbm3(P.x*sc+wx,P.y*sc-t,P.z*sc-wx);float d=(1-sqrtf(r2))*1.5f+(nz-.52f)*3.2f;return clampf(d,0,1);}
+ if(type==2){ /* fire: tongues, wide at the base */
+  float w=1.05f-.7f*h;float r2=(qx*qx+qz*qz)/(w*w);if(r2>1.6f)return 0;
+  float nz=fbm3(P.x*sc,P.y*sc*.55f-t,P.z*sc);float d=(1-sqrtf(r2))*1.3f+(nz-.5f)*3.4f-h*h*1.1f;return clampf(d,0,1);}
+ if(type==3){ /* glowing column of ionised air */
+  float r2=qx*qx+qz*qz;if(r2>1)return 0;float e=1-r2;float fade=clampf((1-qy)*.8f,0,1)*clampf((qy+1.05f)*4,0,1);
+  float nz=n3(P.x*sc,P.y*sc*.35f-t,P.z*sc);return e*e*fade*(.55f+.9f*nz);}
+ /* ground fog */
+ float r2=qx*qx+qz*qz+qy*qy;if(r2>1)return 0;float nz=fbm3(P.x*sc+t,P.y*sc*2,P.z*sc+t*.6f);return clampf((nz-.42f)*2.6f,0,1)*(1-r2);}
+static void volume_pass(void){
+ vol_on=0;for(int i=0;i<NV;i++)if(E[128+i*14]>0&&E[128+i*14+7]>0)vol_on=1;if(!vol_on)return;
+ v3 key=V(E[24],E[25],E[26]),amb=V(E[33],E[34],E[35]);
+ #pragma omp parallel for schedule(dynamic,2)
+ for(int y=0;y<VH;y++)for(int x=0;x<VW;x++){float*o=vol+((size_t)y*VW+x)*4;o[0]=o[1]=o[2]=0;o[3]=1;
+  int X=x*6+3,Y=y*6+3;size_t q=(size_t)Y*RW+X;v3 rd_=add(add(fw,mul(rt,(X+.5f-cx_)/focal)),mul(up,-(Y+.5f-cy_)/focal));float sc_=len(rd_);v3 rd=mul(rd_,1/sc_);
+  float zmax=zb[q]>0?sc_/zb[q]:220;vz[(size_t)y*VW+x]=zb[q]>0?1/zb[q]:1000;
+  float t0=1e9f,t1=-1e9f,step=1e9f;int hit[NV],nh=0;
+  for(int i=0;i<NV;i++){const float*W=E+128+i*14;if(W[0]<=0||W[7]<=0)continue;
+   v3 o_=V((eye.x-W[1])/W[4],(eye.y-W[2])/W[5],(eye.z-W[3])/W[6]),d_=V(rd.x/W[4],rd.y/W[5],rd.z/W[6]);
+   float a=dot(d_,d_),b=dot(o_,d_),c=dot(o_,o_)-2.0f,h=b*b-a*c;if(h<=0)continue;h=sqrtf(h);float ta=(-b-h)/a,tb_=(-b+h)/a;ta=mx(ta,.5f);tb_=mn(tb_,zmax);if(tb_<=ta)continue;
+   hit[nh++]=i;t0=mn(t0,ta);t1=mx(t1,tb_);step=mn(step,mn(W[4],mn(W[5],W[6]))*.11f);}
+  if(!nh)continue;
+  step=mx(step,(t1-t0)/90);float T_=1,c0=0,c1=0,c2=0;float t=t0+step*hash3(x,y,41+(int)(E[59]*30));
+  for(;t<t1&&T_>.02f;t+=step){v3 P=add(eye,mul(rd,t));
+   for(int j=0;j<nh;j++){const float*W=E+128+hit[j]*14;float h;float d=vol_dens(W,P,&h);if(d<=.004f)continue;int type=(int)W[0];
+    if(type==3){float g=d*W[11]*step*W[7];c0+=T_*W[8]*g;c1+=T_*W[9]*g;c2+=T_*W[10]*g;continue;}
+    float sig=d*W[7];float a=1-expf(-sig*step);float cr,cg,cb;
+    if(type==2){float k=d;float core=clampf((k-.62f)*3,0,1)*(1-h);
+      cr=1.0f;cg=.07f+.36f*k*k+.35f*core;cb=.008f+.02f*k+.3f*core;float e=W[11]*(.14f+.85f*k*k);cr*=e*W[8];cg*=e*W[9];cb*=e*W[10];}
+    else{float hl;float dl=vol_dens(W,add(P,mul(L,mn(W[4],W[6])*.28f)),&hl);float shade=expf(-dl*W[7]*mn(W[4],W[6])*.35f);
+      float under=W[11]*(1-h)*(1-h)*(1-h);
+      cr=W[8]*(amb.x*.9f+key.x*shade*.75f)+under*1.5f;cg=W[9]*(amb.y*.9f+key.y*shade*.75f)+under*.46f;cb=W[10]*(amb.z*.9f+key.z*shade*.75f)+under*.08f;}
+    c0+=T_*a*cr;c1+=T_*a*cg;c2+=T_*a*cb;T_*=1-a;}}
+  o[0]=c0;o[1]=c1;o[2]=c2;o[3]=T_;}
+}
+static void volume_apply(void){
+ if(!vol_on)return;
+ #pragma omp parallel for schedule(dynamic,8)
+ for(int y=0;y<OH;y++)for(int x=0;x<OW;x++){float fx=mx((x-1)/3.f,0),fy=mx((y-1)/3.f,0);int ix=(int)fx,iy=(int)fy;if(ix>=VW)ix=VW-1;if(iy>=VH)iy=VH-1;int ix1=ix+1<VW?ix+1:ix,iy1=iy+1<VH?iy+1:iy;float ax=clampf(fx-ix,0,1),ay=clampf(fy-iy,0,1);
+  float z=fz[(size_t)y*OW+x];size_t n[4]={(size_t)iy*VW+ix,(size_t)iy*VW+ix1,(size_t)iy1*VW+ix,(size_t)iy1*VW+ix1};float w[4]={(1-ax)*(1-ay),ax*(1-ay),(1-ax)*ay,ax*ay};
+  float s[4]={0,0,0,0},ws=0;for(int k=0;k<4;k++){float wg=w[k]*(fabsf(vz[n[k]]-z)<z*.06f?1.f:.02f)+1e-5f;for(int c=0;c<4;c++)s[c]+=vol[n[k]*4+c]*wg;ws+=wg;}
+  float*o=full+((size_t)y*OW+x)*3;float T_=s[3]/ws;o[0]=o[0]*T_+s[0]/ws;o[1]=o[1]*T_+s[1]/ws;o[2]=o[2]*T_+s[2]/ws;}
+}
+/* light rays streaming from one bright point (E[240]=strength, E[241..243]=position) */
+static void godrays(float*b,int w,int h){
+ float k=E[240];if(k<=0)return;v3 d=sub(V(E[241],E[242],E[243]),eye);float pz=dot(d,fw);if(pz<.5f)return;
+ float sx=(cx_+focal*dot(d,rt)/pz)/RW*w,sy=(cy_-focal*dot(d,up)/pz)/RH*h;static float*t=NULL;if(!t)t=malloc(sizeof(float)*w*h*3);memcpy(t,b,sizeof(float)*w*h*3);
+ #pragma omp parallel for schedule(dynamic,8)
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){float dx=(sx-x)/48,dy=(sy-y)/48;float px=x,py=y,dec=1,s0=0,s1=0,s2=0;
+  for(int i=0;i<40;i++){px+=dx;py+=dy;int X=(int)px,Y=(int)py;if(X<0||Y<0||X>=w||Y>=h)break;const float*p=t+((size_t)Y*w+X)*3;
+   float dist=hypotf(px-sx,py-sy)/w;float near=clampf(1-dist*2.2f,0,1);s0+=p[0]*dec*near;s1+=p[1]*dec*near;s2+=p[2]*dec*near;dec*=.955f;}
+  float*o=b+((size_t)y*w+x)*3;o[0]+=s0*k*.09f;o[1]+=s1*k*.09f;o[2]+=s2*k*.09f;}
+}
 static inline float aces(float x){return (x*(2.51f*x+.03f))/(x*(2.43f*x+.59f)+.14f);}
 static void post(unsigned char*out){
  static float tmpq[540*960*3],tmpo[540*960*3];
@@ -447,6 +522,7 @@ static void post(unsigned char*out){
    float own=coc_of(fz[y*OW+x]);float near=mx(own,bl2[(iy*w+ix)*3]*2);float m=clampf((near-.7f)/2.2f,0,1);if(m<=0)continue;float*o=full+((size_t)y*OW+x)*3;
    for(int k=0;k<3;k++){float b=(blr[(iy*w+ix)*3+k]*(1-ax)+blr[(iy*w+ix1)*3+k]*ax)*(1-ay)+(blr[(iy1*w+ix)*3+k]*(1-ax)+blr[(iy1*w+ix1)*3+k]*ax)*ay;o[k]+=(b-o[k])*m;}}
  }
+ volume_apply();
  if(beam_on){
   #pragma omp parallel for
   for(int y=0;y<OH;y++)for(int x=0;x<OW;x++){float fx=mx(x*.25f-.375f,0),fy=mx(y*.25f-.375f,0);int ix=(int)fx,iy=(int)fy,ix1=ix+1<BW?ix+1:ix,iy1=iy+1<BH?iy+1:iy;if(ix>=BW)ix=BW-1;if(iy>=BH)iy=BH-1;if(ix1>=BW)ix1=BW-1;if(iy1>=BH)iy1=BH-1;float ax=fx-ix,ay=fy-iy;float*o=full+((size_t)y*OW+x)*3;
@@ -456,7 +532,7 @@ static void post(unsigned char*out){
  #pragma omp parallel for
  for(int y=0;y<bh;y++)for(int x=0;x<bw;x++){float s[3]={0,0,0};for(int j=0;j<4;j++)for(int i=0;i<4;i++){float*p=full+((size_t)(y*4+j)*OW+x*4+i)*3;float l=mx(p[0],mx(p[1],p[2]));float k=mx(l-.95f,0)/mx(l,1e-4f);for(int c=0;c<3;c++)s[c]+=p[c]*k;}
    for(int c=0;c<3;c++)bl1[(y*bw+x)*3+c]=s[c]/16;}
- boxblur(bl1,tmpq,bw,bh,3);boxblur(bl1,tmpq,bw,bh,3);memcpy(tmpo,bl1,sizeof(float)*bw*bh*3);boxblur(tmpo,tmpq,bw,bh,14);boxblur(tmpo,tmpq,bw,bh,14);
+ godrays(bl1,bw,bh);boxblur(bl1,tmpq,bw,bh,3);boxblur(bl1,tmpq,bw,bh,3);memcpy(tmpo,bl1,sizeof(float)*bw*bh*3);boxblur(tmpo,tmpq,bw,bh,14);boxblur(tmpo,tmpq,bw,bh,14);
  static unsigned char gam[4097];static int gi=0;if(!gi){for(int i=0;i<=4096;i++)gam[i]=(unsigned char)(powf(i/4096.f,1/2.2f)*255+.5f);gi=1;}
  float expo=E[45],vig=E[46],sat=E[58],flash=E[88],gr=E[89];int frame=(int)(E[59]*30+.5f);
  #pragma omp parallel for
@@ -472,7 +548,7 @@ static void post(unsigned char*out){
 }
 static int rd(void*p,size_t n){return fread(p,1,n,stdin)==n;}
 int main(int argc,char**argv){
- static Part P[320];NPART=make_parts(P);memcpy(parts,P,sizeof P);
+ static Part P[512];NPART=make_parts(P);memcpy(parts,P,sizeof P);
  if(argc>1&&!strcmp(argv[1],"build")){
   for(int i=0;i<NPART;i++){build_part(&parts[i],&meshes[i]);meshes[i].part=i;fprintf(stderr,"%s %d\n",meshes[i].name,meshes[i].nt);}NMESH=NPART;save_all();return 0;}
  load_all();param_meshes();
@@ -481,7 +557,7 @@ int main(int argc,char**argv){
    MATS
    #undef X
    return 0;}
- for(int i=0;i<256;i++)lin8[i]=powf(i/255.f,2.2f);
+ for(int i=0;i<256;i++)lin8[i]=powf(i/255.f,2.2f);noise_init();
  size_t R=(size_t)RW*RH;zb=malloc(R*4);bu=malloc(R*4);bv=malloc(R*4);ib=malloc(R*4);tb=malloc(R*4);gal=malloc(R*12);gn=malloc(R*12);gm=malloc(R);gao=malloc(R*4);hdr=malloc(R*12);
  smap=malloc(sizeof(float)*SM*SM);ssao=malloc(sizeof(float)*(RW/3)*(RH/3));full=malloc(sizeof(float)*OW*OH*3);fz=malloc(sizeof(float)*OW*OH);half=malloc(sizeof(float)*OW*OH);hz=malloc(sizeof(float)*OW*OH/4);hcoc=malloc(sizeof(float)*OW*OH/4);
  blr=malloc(sizeof(float)*OW*OH);bl1=malloc(sizeof(float)*OW*OH);bl2=malloc(sizeof(float)*OW*OH);unsigned char*out=malloc((size_t)OW*OH*3);
@@ -500,6 +576,6 @@ int main(int argc,char**argv){
   memset(zb,0,R*4);
   #pragma omp parallel for schedule(dynamic,1)
   for(int b=0;b<8;b++)raster_band(b*RH/8,(b+1)*RH/8);
-  shadow_pass();gbuffer_pass();ssao_pass();light_pass();reflect_pass();beam_pass();post(out);
+  shadow_pass();gbuffer_pass();ssao_pass();light_pass();reflect_pass();beam_pass();volume_pass();post(out);
   fwrite(out,1,(size_t)OW*OH*3,stdout);fflush(stdout);}
  return 0;}

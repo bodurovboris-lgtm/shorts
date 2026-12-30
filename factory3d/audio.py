@@ -49,7 +49,7 @@ def mix(story,sb,TL,sound):
     CH=[[293.66,349.23,440.0],[233.08,293.66,349.23],[174.61,220.0,261.63],[220.0,277.18,329.63]];beat=60/sb.get('bpm',96)
     mood=sb.get('music',{})
     def inside(key,t):return any(S[i][0]<=t<S[i][0]+S[i][1] for i in mood.get(key,[]))
-    for b in range(int(DUR/beat)+1):
+    for b in (range(0) if sb.get('score')=='custom' else range(int(DUR/beat)+1)):   # 'custom': the story writes its own music in sound()
         t=b*beat;ch=CH[(b//4)%4];sick=inside('dark',t);quiet=inside('quiet',t)
         if b%2==0 and not sick:add(music,t,kick(),.55);add(music,t,tone(ch[0]/4,beat*1.8,k=2.2,a=.02),.4)
         if not(sick or quiet):
@@ -57,11 +57,12 @@ def mix(story,sb,TL,sound):
         if b%4==0:
             for f in ch:add(music,t,tone(f/(2 if sick else 1),beat*4,k=.5,h=(1,.2),a=.5),.1 if sick else .055)
     for i,(a,d) in enumerate(S):
-        if i:add(sfx,a-.15,whoosh(),.9)
+        if i and sb.get('score')!='custom':add(sfx,a-.15,whoosh(),.9)
     sound(sys.modules[__name__])
     for i,l in enumerate(TL['lines']):
         v=load(f'{story}/vo/{i:02d}.wav');add(vo,l['start'],v/max(1e-6,np.abs(v).max()),.9)
     w=int(.15*SR);e=np.convolve(np.abs(vo),np.ones(w)/w,'same');duck=1-.55*np.clip(e*9,0,1)
-    out=(vo+music*duck*.4+sfx*.42)[:N];out/=max(1,np.abs(out).max()/.95);out[-int(.4*SR):]*=np.linspace(1,0,int(.4*SR))
+    fxd=1-float(sb.get('duck_sfx',0))*np.clip(e*9,0,1)    # optional: hold the effects back under the voice
+    out=(vo+music*duck*.4+sfx*fxd*.42)[:N];out/=max(1,np.abs(out).max()/.95);out[-int(.4*SR):]*=np.linspace(1,0,int(.4*SR))
     with wave.open(f'{story}/mix.wav','wb') as f:
         f.setnchannels(1);f.setsampwidth(2);f.setframerate(SR);f.writeframes((out*32767).astype(np.int16).tobytes())

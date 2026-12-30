@@ -64,8 +64,9 @@ pal('settler',SKIN=(.86,.57,.42),HAIR=(.42,.21,.08),COAT=(.2,.34,.3),VEST=(.36,.
 pal('woman',SKIN=(.94,.69,.55),HAIR=(.33,.17,.08),COAT=(.14,.34,.5),HAT=(.8,.55,.26),BAND=(.72,.2,.22),CLOTH2=(.9,.84,.7),EYE=(.32,.22,.12),LIP=(.74,.28,.28),CUFF=(.14,.34,.5),GEM=(.2,.3,.7))
 pal('child',SKIN=(.95,.7,.55),HAIR=(.7,.44,.16),COAT=(.55,.2,.12),VEST=(.24,.36,.2),BAND=(.16,.3,.6),LAPEL=(.14,.22,.12),EYE=(.22,.44,.66),PANTS=(.34,.25,.18))
 pal('ceau',SKIN=(.87,.6,.47),HAIR=(.83,.83,.83),EYE=(.28,.24,.2),COAT=(.06,.07,.1),LAPEL=(.1,.11,.16),BAND=(.66,.05,.07),CUFF=(.06,.07,.1),PANTS=(.09,.09,.12),FUR=(.13,.11,.1),GOLD=(.7,.6,.4))
+VOL=dict(smoke=1,fire=2,glow=3,fog=4)
 # ---------------- a frame ----------------
-ENVKEYS=128
+ENVKEYS=256
 class Frame:
     def __init__(s,env,t):
         s.env=env;s.inst=[];s.t=t
@@ -89,6 +90,11 @@ class Frame:
         for i,(p,aim,half,inten,reach,col) in enumerate(e.get('beams',[])[:2]):
             d=np.array(aim,float)-np.array(p,float);d/=np.linalg.norm(d)
             E[96+i*10:106+i*10]=(*p,*d,math.cos(math.radians(half)),inten,0,reach);E[116+i*3:119+i*3]=col
+        # up to eight volumes: (kind, centre, radii, density, colour, strength, noise scale, rise speed)
+        for i,(kind,ctr,rad,dens,col,power,scale,speed) in enumerate(e.get('volumes',[])[:8]):
+            E[128+i*14:142+i*14]=(VOL[kind],*ctr,*rad,dens,*col,power,scale,speed)
+        g=e.get('godrays')            # (position, strength)
+        if g:E[240]=g[1];E[241:244]=g[0]
         return E.tobytes()+struct.pack('<i',len(s.inst))+b''.join(s.inst)
 class Renderer:
     def __init__(s,threads=2):

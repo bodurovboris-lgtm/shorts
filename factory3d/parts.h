@@ -134,6 +134,13 @@ static void facial(v3 p,H*h,int kind){
   float st=cap(a,V(0,.72f,.92f),V(.28f,.66f,.84f),.062f,.045f);st=smin(st,cap(a,V(.28f,.66f,.84f),V(.44f,.55f,.72f),.045f,.018f),.02f);
   float b=cap(a,V(.66f,1.0f,.3f),V(.52f,.55f,.52f),.07f,.12f);b=smin(b,cap(a,V(.52f,.55f,.52f),V(.24f,.3f,.72f),.12f,.17f),.1f);b=smin(b,ell(q,V(0,.22f,.68f),V(.3f,.24f,.24f)),.14f);
   U(h,smin(b,st,.02f)+sinf((q.x*4+q.y)*45)*sinf(q.y*37)*.006f,M_HAIR);}
+ else if(kind==4){ /* gauze respirator */
+  float m=ell(q,V(0,.7f,.74f),V(.48f,.44f,.46f));m=mx(m,.64f-q.z);U(h,m,M_WHITE);
+  U(h,cap(a,V(.34f,.74f,.82f),V(.76f,1.08f,.12f),.028f,.028f),M_IRON);U(h,cap(a,V(.3f,.46f,.82f),V(.74f,.9f,.1f),.028f,.028f),M_IRON);U(h,sph(q,V(0,.6f,1.19f),.11f),M_IRON);}
+ else if(kind==5){ /* diving mask and mouthpiece */
+  v3 e=V(a.x-.3f,q.y-1.17f,q.z-.9f);U(h,hypotf(hypotf(e.x,e.y*1.15f)-.29f,e.z)-.065f,M_IRON);
+  U(h,box(q,V(0,1.17f,.93f),V(.06f,.05f,.04f),.02f),M_IRON);U(h,cap(a,V(.58f,1.17f,.84f),V(.8f,1.15f,.05f),.05f,.05f),M_IRON);
+  U(h,cap(q,V(-.12f,.55f,.95f),V(.12f,.55f,.95f),.14f,.14f),M_IRON);U(h,cap(q,V(.14f,.55f,.95f),V(.75f,.3f,.4f),.075f,.075f),M_IRON);}
  else{float b=ell(q,V(0,.34,.34),V(.56,.44,.48));b=smin(b,cap(a,V(.6,1.0,.34),V(.42,.5,.52),.1f,.18f),.14f);b=smin(b,ell(q,V(0,.02,.5),V(.3,.3,.26)),.18f);
   b=smax(b,-ell(q,V(0,.6,.78),V(.34,.16,.3)),.06f);
   float st=cap(a,V(0,.74,.93),V(.34,.62,.8),.085f,.04f);b=smin(b,st,.02f);
@@ -242,6 +249,11 @@ static void hat(v3 p,H*h,int kind){
  }else if(kind==20){ /* fez with tassel */
   U(h,cyl(q,V(0,2.14f,-.06f),.62f-clampf((q.y-1.9f)*.14f,0,.1f),.42f,.1f),M_BAND);
   U(h,cap(q,V(0,2.58f,-.06f),V(.5f,2.3f,-.3f),.025f,.025f),M_IRON);U(h,cap(q,V(.5f,2.3f,-.3f),V(.58f,1.95f,-.34f),.05f,.1f),M_IRON);
+ }else if(kind==21){ /* firefighter's steel helmet with a comb */
+  U(h,mx(ell(q,V(0,1.74f,-.02f),V(.88f,.74f,.9f)),1.66f-q.y),M_HAT);U(h,mx(ell(q,V(0,1.68f,-.02f),V(1.0f,.12f,1.02f)),-q.y+1.64f),M_HAT);
+  U(h,mx(ell(q,V(0,1.82f,-.02f),V(.09f,.8f,.95f)),1.8f-q.y),M_GOLD);U(h,sph(q,V(0,1.95f,.86f),.1f),M_BAND);
+ }else if(kind==22){ /* soft white cap worn in the control room */
+  U(h,mx(ell(q,V(0,1.86f,-.04f),V(.8f,.62f,.82f)),1.72f-q.y),M_WHITE);U(h,mx(fabsf(len(sub(q,V(0,1.72f,-.04f)))-.8f)-.03f,fabsf(q.y-1.78f)-.08f),M_WHITE);
  }else{ /* lady hat with feather */
   v3 t=V(q.x,q.y-q.z*.14f+q.x*.06f,q.z);
   U(h,cyl(t,V(0,1.94,-.12),1.32f,.04f,.035f),M_HAT);U(h,ell(t,V(0,2.06,-.12),V(.66,.42,.66)),M_HAT);
@@ -1358,6 +1370,7 @@ static void falem(v3 p,H*h){ /* Samoan open house: stone floor, ring of posts, h
  {float d=mx(ell(p,V(0,2.05f,0),V(2.6f,1.85f,2.6f)),2.05f-p.y);d+=sinf(p.y*17)*.02f+sinf(an*46)*.012f;U(h,d*.8f,M_ROPE);}
  U(h,cap(p,V(0,3.82f,0),V(0,4.2f,0),.12f,.03f),M_WOOD2);}
 #include "buzludzha.h"
+#include "chernobyl.h"
 static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
  case 0:head(p,&h,q->a,q->b);break;case 1:eyeball(p,&h);break;case 2:lid_up(p,&h,q->a);break;case 3:lid_down(p,&h);break;case 4:brow(p,&h,q->a);break;
  case 5:hair(p,&h,q->a);break;case 6:facial(p,&h,q->a);break;case 7:hat(p,&h,q->a);break;case 8:torso(p,&h,q->a);break;case 9:neck(p,&h);break;
@@ -1370,7 +1383,8 @@ static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
  case 62:tajbody(p,&h);break;case 63:tajdome(p,&h);break;case 64:chhatri(p,&h);break;case 65:minaret(p,&h);break;case 66:plinth(p,&h);break;case 67:cypress(p,&h);break;case 68:bush(p,&h);break;case 69:fortwall(p,&h);break;case 70:jharokha(p,&h);break;case 71:cenotaph(p,&h);break;
  case 72:elebody(p,&h);break;case 73:eleleg(p,&h);break;case 74:eletrunk(p,&h);break;case 75:eleear(p,&h);break;case 76:birdbody(p,&h);break;case 77:birdwing(p,&h);break;case 78:thigh(p,&h);break;case 79:shin(p,&h);break;case 80:petal(p,&h);break;
  case 81:goldframe(p,&h);break;case 82:louvrebay(p,&h);break;case 83:louvrepav(p,&h);break;case 84:eiffel(p,&h);break;case 85:ironhook(p,&h);break;case 86:glasses(p,&h);break;case 87:coattail(p,&h);break;case 88:easel(p,&h);break;case 89:stairs(p,&h);break;case 90:doorleaf(p,&h);break;case 91:doorknob(p,&h);break;case 92:doorframe(p,&h);break;case 93:trunkbox(p,&h);break;case 94:trunklid(p,&h);break;case 95:bedm(p,&h);break;case 96:loco(p,&h);break;case 97:wagon(p,&h);break;case 98:trainwheel(p,&h);break;case 99:duomo(p,&h);break;case 100:campanile(p,&h);break;case 101:stanchion(p,&h);break;case 102:magnifier(p,&h);break;case 103:screwdriver(p,&h);break;case 104:gearw(p,&h,q->a);break;case 105:dialm(p,&h);break;case 106:pillarm(p,&h,q->a);break;case 107:lecternm(p,&h);break;case 108:ju52m(p,&h);break;case 109:apropm(p,&h);break;case 110:mugm(p,&h);break;case 111:firem(p,&h);break;case 112:ringm(p,&h);break;case 113:chunkm(p,&h);break;case 114:cuckoom(p,&h);break;case 115:islem(p,&h);break;case 116:cellhousem(p,&h);break;case 117:lighthousem(p,&h);break;case 118:watertowerm(p,&h);break;case 119:bridgem(p,&h);break;case 120:tubem(p,&h);break;case 121:cellfrontm(p,&h);break;case 122:spoonm(p,&h);break;case 123:ventm(p,&h);break;case 124:bellowsm(p,&h);break;case 125:concendm(p,&h);break;case 126:raftm(p,&h);break;case 127:raincoatm(p,&h);break;case 128:paddlem(p,&h);break;case 129:vestm(p,&h);break;case 130:chimneym(p,&h);break;case 131:pastem(p,&h);break;case 132:rollm(p,&h);break;case 133:orbm(p,&h);break;case 134:blobm(p,&h);break;case 135:moonballm(p,&h);break;case 136:batwingm(p,&h);break;case 137:beaverm(p,&h);break;case 138:ugoatm(p,&h);break;case 139:bisonm(p,&h);break;case 140:crystalm(p,&h);break;case 141:lensm(p,&h);break;case 142:scopem(p,&h);break;case 143:furtorsom(p,&h);break;case 144:bheadm(p,&h);break;case 145:bjawm(p,&h);break;case 146:btorsom(p,&h);break;case 147:bupm(p,&h);break;case 148:bforem(p,&h);break;case 149:bthighm(p,&h);break;case 150:bshinm(p,&h);break;case 151:btailm(p,&h);break;case 152:trackm(p,&h);break;case 153:leverm(p,&h);break;case 154:leverbasem(p,&h);break;case 155:sigpostm(p,&h);break;case 156:sigarmm(p,&h);break;case 157:cabinm(p,&h);break;case 158:trolleym(p,&h);break;case 159:peglegm(p,&h);break;case 160:acaciam(p,&h);break;case 161:oxm(p,&h);break;case 162:carriagem(p,&h);break;case 163:bottlem(p,&h);break;case 164:flagpolem(p,&h);break;case 165:hipsm(p,&h);break;case 166:linerm(p,&h);break;case 167:phonem(p,&h);break;case 168:flowerm(p,&h);break;case 169:heart3m(p,&h);break;case 170:pugbodym(p,&h);break;case 171:puglegm(p,&h);break;case 172:pugheadm(p,&h);break;case 173:pugtonguem(p,&h);break;case 174:fwingm(p,&h);break;case 175:cutfairym(p,&h);break;case 176:boxcamm(p,&h);break;case 177:shroomm(p,&h);break;case 178:falem(p,&h);break;
- case 179:bz_body(p,&h);break;case 180:bz_roofw(p,&h);break;case 181:bz_cap(p,&h);break;case 182:bz_ribw(p,&h);break;case 183:bz_entry(p,&h);break;case 184:bz_stairs(p,&h);break;case 185:bz_tower(p,&h);break;case 186:bz_star(p,&h);break;case 187:bz_shard(p,&h);break;case 188:bz_slab(p,&h);break;case 189:bz_rifle(p,&h);break;case 190:bz_man(p,&h);break;case 191:bz_manup(p,&h);break;case 192:bz_worker(p,&h);break;case 193:bz_workerup(p,&h);break;case 194:bz_rebel(p,&h);break;case 195:bz_soldier(p,&h);break;case 196:bz_chute(p,&h);break;case 197:bz_crane(p,&h);break;case 198:bz_scaffold(p,&h);break;case 199:bz_detonator(p,&h);break;case 200:bz_plunger(p,&h);break;case 201:bz_dynamite(p,&h);break;case 202:bz_envelope(p,&h);break;}
+ case 179:bz_body(p,&h);break;case 180:bz_roofw(p,&h);break;case 181:bz_cap(p,&h);break;case 182:bz_ribw(p,&h);break;case 183:bz_entry(p,&h);break;case 184:bz_stairs(p,&h);break;case 185:bz_tower(p,&h);break;case 186:bz_star(p,&h);break;case 187:bz_shard(p,&h);break;case 188:bz_slab(p,&h);break;case 189:bz_rifle(p,&h);break;case 190:bz_man(p,&h);break;case 191:bz_manup(p,&h);break;case 192:bz_worker(p,&h);break;case 193:bz_workerup(p,&h);break;case 194:bz_rebel(p,&h);break;case 195:bz_soldier(p,&h);break;case 196:bz_chute(p,&h);break;case 197:bz_crane(p,&h);break;case 198:bz_scaffold(p,&h);break;case 199:bz_detonator(p,&h);break;case 200:bz_plunger(p,&h);break;case 201:bz_dynamite(p,&h);break;case 202:bz_envelope(p,&h);break;
+ case 203:cn_console(p,&h);break;case 204:cn_panel(p,&h);break;case 205:cn_button(p,&h);break;case 206:cn_guard(p,&h);break;case 207:cn_lid(p,&h);break;case 208:cn_shield(p,&h);break;case 209:cn_core(p,&h);break;case 210:cn_rod(p,&h);break;case 211:cn_graphite(p,&h);break;case 212:cn_chimney(p,&h);break;case 213:cn_block(p,&h);break;case 214:cn_blockx(p,&h);break;case 215:cn_turbine(p,&h);break;case 216:cn_apart(p,&h);break;case 217:cn_ferris(p,&h);break;case 218:cn_ferrisleg(p,&h);break;case 219:cn_cabin(p,&h);break;case 220:cn_bus(p,&h);break;case 221:cn_firetruck(p,&h);break;case 222:cn_valve(p,&h);break;case 223:cn_pipe(p,&h);break;case 224:cn_elephant(p,&h);break;case 225:cn_geiger(p,&h);break;case 226:cn_shovel(p,&h);break;case 227:cn_apron(p,&h);break;case 228:cn_tank(p,&h);break;case 229:cn_case(p,&h);break;case 230:cn_sarc(p,&h);break;case 231:cn_arch(p,&h);break;case 232:cn_archhole(p,&h);break;case 233:cn_pine(p,&h);break;case 234:cn_tree(p,&h);break;case 235:cn_wolf(p,&h);break;case 236:cn_horse(p,&h);break;}
  return h;}
 static int make_parts(Part*P){int n=0;
  #define ADD(nm,f,a_,b_,x0,y0,z0,x1,y1,z1,v) do{Part*q=&P[n++];snprintf(q->name,32,nm);q->fn=f;q->a=a_;q->b=b_;q->lo[0]=x0;q->lo[1]=y0;q->lo[2]=z0;q->hi[0]=x1;q->hi[1]=y1;q->hi[2]=z1;q->vs=v;}while(0)
@@ -1529,4 +1543,40 @@ static int make_parts(Part*P){int n=0;
  ADD("bz_dynamite",201,0,0,-0.560f,-0.020f,-0.220f,0.560f,1.080f,0.300f,0.012f);
  ADD("bz_envelope",202,0,0,-0.840f,-0.540f,-0.080f,0.840f,0.540f,0.100f,0.01f);
  ADD("kalpak",7,18,0,-.95f,1.4f,-1.0f,.95f,2.8f,1.0f,.012f);ADD("hardhat",7,19,0,-1.1f,1.55f,-1.1f,1.1f,2.55f,1.1f,.013f);ADD("fez",7,20,0,-.85f,1.6f,-.85f,.85f,2.72f,.8f,.012f);
+ ADD("cn_console",203,0,0,-2.200f,-0.050f,-0.950f,2.200f,2.000f,0.950f,0.022f);
+ ADD("cn_panel",204,0,0,-1.300f,-0.050f,-0.350f,1.300f,5.100f,0.350f,0.018f);
+ ADD("cn_button",205,0,0,-1.450f,-0.030f,-1.450f,1.450f,1.400f,1.450f,0.020f);
+ ADD("cn_guard",206,0,0,-1.150f,-0.680f,-1.150f,1.150f,0.100f,1.150f,0.016f);
+ ADD("cn_lid",207,0,0,-5.150f,-0.650f,-5.150f,5.150f,0.060f,5.150f,0.037f);
+ ADD("cn_shield",208,0,0,-4.500f,-2.900f,-4.500f,4.500f,2.000f,4.500f,0.038f);
+ ADD("cn_core",209,0,0,-3.950f,-0.650f,-3.800f,3.950f,5.100f,0.100f,0.044f);
+ ADD("cn_rod",210,0,0,-0.220f,-1.660f,-0.220f,0.220f,5.060f,0.220f,0.016f);
+ ADD("cn_graphite",211,0,0,-0.400f,-0.600f,-0.400f,0.400f,0.600f,0.400f,0.018f);
+ ADD("cn_chimney",212,0,0,-1.650f,-0.100f,-1.650f,1.650f,16.150f,1.650f,0.034f);
+ ADD("cn_block",213,0,0,-3.750f,-0.050f,-2.750f,3.750f,6.750f,2.750f,0.044f);
+ ADD("cn_blockx",214,0,0,-4.000f,-0.050f,-3.100f,4.000f,7.000f,3.100f,0.038f);
+ ADD("cn_turbine",215,0,0,-9.150f,-0.050f,-1.850f,9.150f,3.550f,1.850f,0.040f);
+ ADD("cn_apart",216,0,0,-3.350f,-0.050f,-1.050f,3.350f,9.050f,1.200f,0.031f);
+ ADD("cn_ferris",217,0,0,-5.150f,-5.150f,-0.620f,5.150f,5.150f,0.620f,0.028f);
+ ADD("cn_ferrisleg",218,0,0,-3.300f,-6.550f,-1.550f,3.300f,0.250f,1.550f,0.040f);
+ ADD("cn_cabin",219,0,0,-0.660f,-1.450f,-0.660f,0.660f,0.060f,0.660f,0.016f);
+ ADD("cn_bus",220,0,0,-2.700f,-0.030f,-1.000f,2.700f,2.000f,1.000f,0.022f);
+ ADD("cn_firetruck",221,0,0,-2.550f,-0.030f,-1.050f,2.600f,2.350f,1.050f,0.022f);
+ ADD("cn_valve",222,0,0,-1.150f,-1.150f,-0.750f,1.150f,1.150f,0.250f,0.020f);
+ ADD("cn_pipe",223,0,0,-1.080f,-0.450f,-0.450f,1.080f,0.450f,0.450f,0.018f);
+ ADD("cn_elephant",224,0,0,-2.400f,-0.020f,-1.600f,2.300f,3.550f,1.650f,0.030f);
+ ADD("cn_geiger",225,0,0,-0.620f,-0.450f,-0.260f,0.620f,0.520f,0.300f,0.012f);
+ ADD("cn_shovel",226,0,0,-0.420f,-2.500f,-0.100f,0.420f,0.740f,0.160f,0.014f);
+ ADD("cn_apron",227,0,0,-0.800f,-2.700f,0.200f,0.800f,-0.200f,0.800f,0.014f);
+ ADD("cn_tank",228,0,0,-0.600f,-2.350f,-1.360f,0.600f,0.050f,0.720f,0.018f);
+ ADD("cn_case",229,0,0,-0.800f,-0.020f,-0.300f,0.800f,1.380f,0.300f,0.016f);
+ ADD("cn_sarc",230,0,0,-4.000f,-0.050f,-3.000f,4.000f,7.300f,3.200f,0.040f);
+ ADD("cn_arch",231,0,0,-6.550f,-0.050f,-5.250f,6.550f,7.250f,5.250f,0.042f);
+ ADD("cn_archhole",232,0,0,-6.550f,-0.050f,-5.250f,6.550f,7.250f,5.250f,0.042f);
+ ADD("cn_pine",233,0,0,-1.650f,-0.050f,-1.650f,1.650f,6.600f,1.650f,0.030f);
+ ADD("cn_tree",234,0,0,-1.950f,-0.050f,-1.550f,2.000f,5.550f,1.550f,0.032f);
+ ADD("cn_wolf",235,0,0,-1.550f,-0.020f,-0.450f,1.620f,2.100f,0.450f,0.016f);
+ ADD("cn_horse",236,0,0,-1.550f,-0.020f,-0.550f,1.820f,3.000f,0.550f,0.022f);
+ ADD("cn_helmet",7,21,0,-1.1f,1.55f,-1.1f,1.1f,2.75f,1.1f,.013f);ADD("cn_cap",7,22,0,-.9f,1.6f,-.95f,.9f,2.6f,.9f,.012f);
+ ADD("cn_resp",6,4,0,-.85f,.3f,0.0f,.85f,1.2f,1.25f,.012f);ADD("cn_mask",6,5,0,-.95f,.1f,-.1f,.95f,1.55f,1.15f,.012f);
  return n;}

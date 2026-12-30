@@ -42,3 +42,9 @@ python3 with numpy, Pillow and OpenCV, and the Anton font. No GPU. A 47 s video 
 - Materials `CONC`, `COPPER` (patina via `prm[1]`), `REDGLASS` (glow via `prm[3]`), `WBAND` (lit windows); `prm[2]` puts snow on up-facing surfaces.
 - Textured quads (`TEX`): `prm[3]` reveals the picture tile by tile, `prm[1]` decays it, `prm[0]` wipes it back to restored.
 - Grids `bz_peak` / `bz_capm`: flat-topped summit and the cap that gets blasted off.
+
+## Smoke, fire, glow, fog and god rays
+`env['volumes']` takes up to eight `(kind, centre, radii, density, colour, strength, noise scale, rise speed)`
+entries, kind being `smoke`, `fire`, `glow` or `fog`; `env['godrays']=(position, strength)` adds light shafts.
+A story may set `"score":"custom"` in storyboard.json to write all its music in `sound(A)`, and `"duck_sfx"`
+(0 to 1) to hold the effects back under the voice.
