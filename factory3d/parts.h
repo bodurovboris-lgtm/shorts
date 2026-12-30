@@ -1305,6 +1305,48 @@ static void pugheadm(v3 p,H*h){ /* neck at the origin, faces +z */
  {float e=cap(a,V(.48f,.98f,.02f),V(.84f,.82f,.12f),.17f,.14f);e=smin(e,cap(a,V(.84f,.82f,.12f),V(.82f,.44f,.28f),.14f,.035f),.06f);U(h,e,M_LEATHER);}}
 static void pugtonguem(v3 p,H*h){U(h,smax(ell(p,V(0,-.01f,.8f),V(.12f,.14f,.055f)),-cap(p,V(0,.1f,.86f),V(0,-.08f,.87f),.008f,.008f),.015f),M_TONGUE);}
 
+/* ================= Cottingley fairies and Samoa ================= */
+static float ell2(float x,float y,float cx,float cy,float rx,float ry,float an){float c=cosf(an),s=sinf(an),dx=x-cx,dy=y-cy;float u=(dx*c+dy*s)/rx,v=(-dx*s+dy*c)/ry;return (hypotf(u,v)-1)*mn(rx,ry);}
+static void fwingm(v3 p,H*h){ /* a right fairy wing in the xy plane, root at the origin */
+ float up=ell2(p.x,p.y,.78f,.52f,.92f,.42f,.58f),lo=ell2(p.x,p.y,.58f,-.32f,.6f,.28f,-.52f);float d=mn(up,lo);
+ float slab=fabsf(p.z)-.028f;
+ U(h,mx(d,slab),M_LAMP);
+ U(h,mx(fabsf(d+.012f)-.034f,fabsf(p.z)-.042f),M_GOLD);
+ {float vein=mn(mn(cap(p,V(0,0,0),V(1.3f,.9f,0),.018f,.008f),cap(p,V(.1f,.05f,0),V(1.45f,.55f,0),.014f,.006f)),cap(p,V(0,0,0),V(.95f,-.55f,0),.016f,.007f));U(h,vein,M_GOLD);}}
+static void cutfairym(v3 p,H*h){ /* a flat cardboard fairy, feet at y 0, about 2.3 tall */
+ float x=p.x,y=p.y;
+ static const float DR[]={-.12f,1.42f,.12f,1.42f,.24f,1.05f,.56f,.5f,.3f,.58f,.16f,.44f,-.02f,.6f,-.22f,.46f,-.34f,.62f,-.58f,.55f,-.24f,1.05f};
+ float dress=poly(x,y,DR,11);
+ float head=hypotf(x-.02f,y-1.72f)-.21f;
+ float hairs=mn(ell2(x,y,-.06f,1.82f,.25f,.2f,.3f),ell2(x,y,-.3f,1.62f,.34f,.11f,.7f));
+ float arms=mn(mn(cap(V(x,y,0),V(-.1f,1.36f,0),V(-.55f,1.58f,0),.06f,.045f),cap(V(x,y,0),V(-.55f,1.58f,0),V(-.78f,1.92f,0),.045f,.035f)),
+   mn(cap(V(x,y,0),V(.1f,1.36f,0),V(.55f,1.2f,0),.06f,.045f),cap(V(x,y,0),V(.55f,1.2f,0),V(.86f,1.42f,0),.045f,.035f)));
+ float legs_=mn(mn(cap(V(x,y,0),V(-.12f,.62f,0),V(-.2f,.04f,0),.07f,.035f),cap(V(x,y,0),V(.12f,.62f,0),V(.34f,.26f,0),.07f,.05f)),cap(V(x,y,0),V(.34f,.26f,0),V(.66f,.3f,0),.05f,.025f));
+ float wing=mn(mn(ell2(x,y,.6f,1.66f,.56f,.24f,.55f),ell2(x,y,.54f,1.12f,.36f,.17f,-.45f)),mn(ell2(x,y,-.62f,1.22f,.46f,.19f,-.5f),ell2(x,y,-.5f,.88f,.28f,.13f,.45f)));
+ float all=mn(mn(dress,head),mn(mn(hairs,arms),mn(legs_,wing)));
+ U(h,mx(all,fabsf(p.z)-.03f),M_PAPER);
+ U(h,mx(mn(hairs,fabsf(wing)-.018f),fabsf(p.z)-.042f),M_LEATHER);
+ U(h,mx(mn(mn(fabsf(dress+.02f)-.014f,cap(V(x,y,0),V(-.06f,1.3f,0),V(-.3f,.64f,0),.012f,.012f)),cap(V(x,y,0),V(.08f,1.3f,0),V(.26f,.64f,0),.012f,.012f)),fabsf(p.z)-.042f),M_LEATHER);
+ U(h,sph(p,V(.09f,1.74f,.04f),.028f),M_IRON);}
+static void boxcamm(v3 p,H*h){ /* 1917 box camera, lens toward +z, centre at origin */
+ U(h,box(p,V(0,0,0),V(.62f,.52f,.66f),.07f),M_IRON);
+ U(h,box(p,V(0,0,.67f),V(.52f,.42f,.03f),.02f),M_LEATHER);
+ {v3 q=V(p.x,p.z,p.y);U(h,cyl(q,V(0,.76f,0),.26f,.09f,.03f),M_GOLD);U(h,cyl(q,V(0,.86f,0),.17f,.06f,.02f),M_IRON);U(h,sph(p,V(0,0,.9f),.1f),M_GEM);}
+ U(h,box(p,V(.34f,.28f,.7f),V(.09f,.08f,.03f),.02f),M_GLASS);
+ U(h,cap(p,V(-.34f,.52f,0),V(-.24f,.72f,0),.05f,.05f),M_LEATHER);U(h,cap(p,V(-.24f,.72f,0),V(.24f,.72f,0),.055f,.055f),M_LEATHER);U(h,cap(p,V(.24f,.72f,0),V(.34f,.52f,0),.05f,.05f),M_LEATHER);
+ U(h,sph(p,V(.64f,.1f,.2f),.1f),M_GOLD);}
+static void shroomm(v3 p,H*h){ /* toadstool, base at y 0, about 1.2 tall */
+ U(h,cap(p,V(0,0,0),V(0,.75f,0),.2f,.13f),M_WAX);
+ float c=mx(ell(p,V(0,.74f,0),V(.62f,.48f,.62f)),.72f-p.y);U(h,c-.015f,M_BAND);
+ static const float D[][3]={{0,1.21f,0},{.34f,1.07f,.24f},{-.38f,1.05f,.18f},{.08f,1.0f,.5f},{-.2f,1.05f,-.4f},{.42f,.96f,-.22f},{-.1f,.89f,.56f},{.52f,.87f,.12f},{-.53f,.87f,-.1f}};
+ for(int i=0;i<9;i++)U(h,sph(p,V(D[i][0],D[i][1],D[i][2]),.075f),M_WHITE);}
+static void falem(v3 p,H*h){ /* Samoan open house: stone floor, ring of posts, high thatched dome */
+ float r=hypotf(p.x,p.z),an=atan2f(p.z,p.x);
+ U(h,mx(r-2.45f,fabsf(p.y-.18f)-.18f)-.03f,M_STONE);
+ {float st=fmodf(an+6.2832f,.628318f)-.314159f;U(h,mx(mx(hypotf(r*sinf(st),r*cosf(st)-2.0f)-.09f,-p.y+.3f),p.y-2.05f),M_WOOD);}
+ U(h,mx(r-2.3f,fabsf(p.y-2.02f)-.09f),M_WOOD2);
+ {float d=mx(ell(p,V(0,2.05f,0),V(2.6f,1.85f,2.6f)),2.05f-p.y);d+=sinf(p.y*17)*.02f+sinf(an*46)*.012f;U(h,d*.8f,M_ROPE);}
+ U(h,cap(p,V(0,3.82f,0),V(0,4.2f,0),.12f,.03f),M_WOOD2);}
 static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
  case 0:head(p,&h,q->a,q->b);break;case 1:eyeball(p,&h);break;case 2:lid_up(p,&h,q->a);break;case 3:lid_down(p,&h);break;case 4:brow(p,&h,q->a);break;
  case 5:hair(p,&h,q->a);break;case 6:facial(p,&h,q->a);break;case 7:hat(p,&h,q->a);break;case 8:torso(p,&h,q->a);break;case 9:neck(p,&h);break;
@@ -1316,7 +1358,7 @@ static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
  case 52:wallseg(p,&h);break;case 53:tower(p,&h);break;case 54:ridge(p,&h);break;case 55:peak(p,&h);break;case 56:claysoldier(p,&h);break;case 57:horse(p,&h);break;case 58:globe(p,&h);break;case 59:bowl(p,&h);break;case 60:brickm(p,&h);break;case 61:forerobe(p,&h);break;
  case 62:tajbody(p,&h);break;case 63:tajdome(p,&h);break;case 64:chhatri(p,&h);break;case 65:minaret(p,&h);break;case 66:plinth(p,&h);break;case 67:cypress(p,&h);break;case 68:bush(p,&h);break;case 69:fortwall(p,&h);break;case 70:jharokha(p,&h);break;case 71:cenotaph(p,&h);break;
  case 72:elebody(p,&h);break;case 73:eleleg(p,&h);break;case 74:eletrunk(p,&h);break;case 75:eleear(p,&h);break;case 76:birdbody(p,&h);break;case 77:birdwing(p,&h);break;case 78:thigh(p,&h);break;case 79:shin(p,&h);break;case 80:petal(p,&h);break;
- case 81:goldframe(p,&h);break;case 82:louvrebay(p,&h);break;case 83:louvrepav(p,&h);break;case 84:eiffel(p,&h);break;case 85:ironhook(p,&h);break;case 86:glasses(p,&h);break;case 87:coattail(p,&h);break;case 88:easel(p,&h);break;case 89:stairs(p,&h);break;case 90:doorleaf(p,&h);break;case 91:doorknob(p,&h);break;case 92:doorframe(p,&h);break;case 93:trunkbox(p,&h);break;case 94:trunklid(p,&h);break;case 95:bedm(p,&h);break;case 96:loco(p,&h);break;case 97:wagon(p,&h);break;case 98:trainwheel(p,&h);break;case 99:duomo(p,&h);break;case 100:campanile(p,&h);break;case 101:stanchion(p,&h);break;case 102:magnifier(p,&h);break;case 103:screwdriver(p,&h);break;case 104:gearw(p,&h,q->a);break;case 105:dialm(p,&h);break;case 106:pillarm(p,&h,q->a);break;case 107:lecternm(p,&h);break;case 108:ju52m(p,&h);break;case 109:apropm(p,&h);break;case 110:mugm(p,&h);break;case 111:firem(p,&h);break;case 112:ringm(p,&h);break;case 113:chunkm(p,&h);break;case 114:cuckoom(p,&h);break;case 115:islem(p,&h);break;case 116:cellhousem(p,&h);break;case 117:lighthousem(p,&h);break;case 118:watertowerm(p,&h);break;case 119:bridgem(p,&h);break;case 120:tubem(p,&h);break;case 121:cellfrontm(p,&h);break;case 122:spoonm(p,&h);break;case 123:ventm(p,&h);break;case 124:bellowsm(p,&h);break;case 125:concendm(p,&h);break;case 126:raftm(p,&h);break;case 127:raincoatm(p,&h);break;case 128:paddlem(p,&h);break;case 129:vestm(p,&h);break;case 130:chimneym(p,&h);break;case 131:pastem(p,&h);break;case 132:rollm(p,&h);break;case 133:orbm(p,&h);break;case 134:blobm(p,&h);break;case 135:moonballm(p,&h);break;case 136:batwingm(p,&h);break;case 137:beaverm(p,&h);break;case 138:ugoatm(p,&h);break;case 139:bisonm(p,&h);break;case 140:crystalm(p,&h);break;case 141:lensm(p,&h);break;case 142:scopem(p,&h);break;case 143:furtorsom(p,&h);break;case 144:bheadm(p,&h);break;case 145:bjawm(p,&h);break;case 146:btorsom(p,&h);break;case 147:bupm(p,&h);break;case 148:bforem(p,&h);break;case 149:bthighm(p,&h);break;case 150:bshinm(p,&h);break;case 151:btailm(p,&h);break;case 152:trackm(p,&h);break;case 153:leverm(p,&h);break;case 154:leverbasem(p,&h);break;case 155:sigpostm(p,&h);break;case 156:sigarmm(p,&h);break;case 157:cabinm(p,&h);break;case 158:trolleym(p,&h);break;case 159:peglegm(p,&h);break;case 160:acaciam(p,&h);break;case 161:oxm(p,&h);break;case 162:carriagem(p,&h);break;case 163:bottlem(p,&h);break;case 164:flagpolem(p,&h);break;case 165:hipsm(p,&h);break;case 166:linerm(p,&h);break;case 167:phonem(p,&h);break;case 168:flowerm(p,&h);break;case 169:heart3m(p,&h);break;case 170:pugbodym(p,&h);break;case 171:puglegm(p,&h);break;case 172:pugheadm(p,&h);break;case 173:pugtonguem(p,&h);break;}
+ case 81:goldframe(p,&h);break;case 82:louvrebay(p,&h);break;case 83:louvrepav(p,&h);break;case 84:eiffel(p,&h);break;case 85:ironhook(p,&h);break;case 86:glasses(p,&h);break;case 87:coattail(p,&h);break;case 88:easel(p,&h);break;case 89:stairs(p,&h);break;case 90:doorleaf(p,&h);break;case 91:doorknob(p,&h);break;case 92:doorframe(p,&h);break;case 93:trunkbox(p,&h);break;case 94:trunklid(p,&h);break;case 95:bedm(p,&h);break;case 96:loco(p,&h);break;case 97:wagon(p,&h);break;case 98:trainwheel(p,&h);break;case 99:duomo(p,&h);break;case 100:campanile(p,&h);break;case 101:stanchion(p,&h);break;case 102:magnifier(p,&h);break;case 103:screwdriver(p,&h);break;case 104:gearw(p,&h,q->a);break;case 105:dialm(p,&h);break;case 106:pillarm(p,&h,q->a);break;case 107:lecternm(p,&h);break;case 108:ju52m(p,&h);break;case 109:apropm(p,&h);break;case 110:mugm(p,&h);break;case 111:firem(p,&h);break;case 112:ringm(p,&h);break;case 113:chunkm(p,&h);break;case 114:cuckoom(p,&h);break;case 115:islem(p,&h);break;case 116:cellhousem(p,&h);break;case 117:lighthousem(p,&h);break;case 118:watertowerm(p,&h);break;case 119:bridgem(p,&h);break;case 120:tubem(p,&h);break;case 121:cellfrontm(p,&h);break;case 122:spoonm(p,&h);break;case 123:ventm(p,&h);break;case 124:bellowsm(p,&h);break;case 125:concendm(p,&h);break;case 126:raftm(p,&h);break;case 127:raincoatm(p,&h);break;case 128:paddlem(p,&h);break;case 129:vestm(p,&h);break;case 130:chimneym(p,&h);break;case 131:pastem(p,&h);break;case 132:rollm(p,&h);break;case 133:orbm(p,&h);break;case 134:blobm(p,&h);break;case 135:moonballm(p,&h);break;case 136:batwingm(p,&h);break;case 137:beaverm(p,&h);break;case 138:ugoatm(p,&h);break;case 139:bisonm(p,&h);break;case 140:crystalm(p,&h);break;case 141:lensm(p,&h);break;case 142:scopem(p,&h);break;case 143:furtorsom(p,&h);break;case 144:bheadm(p,&h);break;case 145:bjawm(p,&h);break;case 146:btorsom(p,&h);break;case 147:bupm(p,&h);break;case 148:bforem(p,&h);break;case 149:bthighm(p,&h);break;case 150:bshinm(p,&h);break;case 151:btailm(p,&h);break;case 152:trackm(p,&h);break;case 153:leverm(p,&h);break;case 154:leverbasem(p,&h);break;case 155:sigpostm(p,&h);break;case 156:sigarmm(p,&h);break;case 157:cabinm(p,&h);break;case 158:trolleym(p,&h);break;case 159:peglegm(p,&h);break;case 160:acaciam(p,&h);break;case 161:oxm(p,&h);break;case 162:carriagem(p,&h);break;case 163:bottlem(p,&h);break;case 164:flagpolem(p,&h);break;case 165:hipsm(p,&h);break;case 166:linerm(p,&h);break;case 167:phonem(p,&h);break;case 168:flowerm(p,&h);break;case 169:heart3m(p,&h);break;case 170:pugbodym(p,&h);break;case 171:puglegm(p,&h);break;case 172:pugheadm(p,&h);break;case 173:pugtonguem(p,&h);break;case 174:fwingm(p,&h);break;case 175:cutfairym(p,&h);break;case 176:boxcamm(p,&h);break;case 177:shroomm(p,&h);break;case 178:falem(p,&h);break;}
  return h;}
 static int make_parts(Part*P){int n=0;
  #define ADD(nm,f,a_,b_,x0,y0,z0,x1,y1,z1,v) do{Part*q=&P[n++];snprintf(q->name,32,nm);q->fn=f;q->a=a_;q->b=b_;q->lo[0]=x0;q->lo[1]=y0;q->lo[2]=z0;q->hi[0]=x1;q->hi[1]=y1;q->hi[2]=z1;q->vs=v;}while(0)
@@ -1447,4 +1489,7 @@ static int make_parts(Part*P){int n=0;
  ADD("flagpole",164,0,0,-0.12f,-0.08f,-0.12f,0.12f,3.8f,0.12f,0.012f);
  ADD("hips",165,0,0,-1.15f,-3.65f,-.75f,1.15f,-2.2f,.72f,.018f);
  ADD("plumehat",7,17,0,-1.4f,1.6f,-1.1f,1.15f,3.75f,1.1f,.013f);
+ ADD("fwing",174,0,0,-.1f,-.75f,-.08f,1.75f,1.35f,.08f,.011f);ADD("cutfairy",175,0,0,-1.2f,-.08f,-.08f,1.3f,2.2f,.1f,.011f);
+ ADD("boxcam",176,0,0,-.76f,-.6f,-.74f,.8f,.84f,1.02f,.012f);ADD("shroom",177,0,0,-.68f,-.08f,-.68f,.68f,1.34f,.68f,.014f);
+ ADD("fale",178,0,0,-2.66f,-.08f,-2.66f,2.66f,4.3f,2.66f,.033f);
  return n;}
