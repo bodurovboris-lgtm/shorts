@@ -35,3 +35,10 @@ python3 with numpy, Pillow and OpenCV, and the Anton font. No GPU. A 47 s video 
 - Characters: see WHO in core.py. Recolour with pal() and reuse them as new people; vary hats, sets and props.
 - A story that needs a new object (a tower, a car, an animal): add a model in parts.h the way the others are written,
   or build it from the existing meshes. The renderer and meshes are rebuilt by themselves. Commit good new models.
+
+## Architecture, mosaics and crowds
+
+- `buzludzha.h`: large-building parts (lathed saucer body, roof wedges and ribs, tower, star, facade stairs), tiny crowd figures, cranes, scaffolds, parachutes. Good starting points for other landmarks.
+- Materials `CONC`, `COPPER` (patina via `prm[1]`), `REDGLASS` (glow via `prm[3]`), `WBAND` (lit windows); `prm[2]` puts snow on up-facing surfaces.
+- Textured quads (`TEX`): `prm[3]` reveals the picture tile by tile, `prm[1]` decays it, `prm[0]` wipes it back to restored.
+- Grids `bz_peak` / `bz_capm`: flat-topped summit and the cap that gets blasted off.

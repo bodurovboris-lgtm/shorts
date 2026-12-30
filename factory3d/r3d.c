@@ -80,13 +80,19 @@ static void f_frond(float u,float v,float*p){ /* u along the leaf, v across */
  float L=u*3.2f,w=.62f*sinf(u*3.0f+.08f)*(1-u*.2f);float jag=1-.55f*(1-fabsf(fmodf(u*17,1)-.5f)*2)*fabsf(v-.5f)*2;
  p[0]=L;p[1]=.9f*sinf(u*2.1f)-u*u*1.35f-fabsf(v-.5f)*w*.5f;p[2]=(v-.5f)*2*w*jag;}
 static void f_broad(float u,float v,float*p){float w=.55f*powf(sinf(u*3.0f+.09f),.8f);p[0]=u*1.8f;p[1]=.5f*sinf(u*2.4f)-u*u*.5f+fabsf(v-.5f)*w*.55f;p[2]=(v-.5f)*2*w;}
+static float pn(float x,float z){return sinf(x*.53f+z*.31f)*sinf(z*.47f-x*.22f)+.5f*sinf(x*1.31f-z*.9f)*sinf(z*1.57f+x*.6f)+.22f*sinf(x*3.7f+z*2.9f)*sinf(z*4.1f-x*3.3f);}
+static void f_peak(float u,float v,float*p){float a=u*6.2831853f,r=v*v*34+v*14;float x=cosf(a)*r,z=sinf(a)*r;
+ float out=mx(0,r-8.8f);float y=-.04f-powf(out,1.12f)*.52f+pn(x,z)*(out>0?mn(out*.28f,1.7f):0)+(out>0?mn(out,1)*.16f*pn(x*3,z*3):.012f*pn(x*5,z*5));
+ p[0]=x;p[1]=y;p[2]=z;}
+static void f_cap(float u,float v,float*p){float a=u*6.2831853f,r=v*8.0f;float x=cosf(a)*r,z=sinf(a)*r;float k=1-v*v;
+ p[0]=x;p[1]=.02f+k*(1.9f+.35f*pn(x*1.4f,z*1.4f))+(1-v)*v*1.1f*pn(x*2.3f,z*2.3f);p[2]=z;}
 static void f_hill(float u,float v,float*p){float x=u*2-1,z=v*2-1,r=sqrtf(x*x+z*z);float h=mx(0,1-r);h=powf(h,1.25f)*(1+.22f*sinf(x*7+z*3)*sinf(z*9-x*2)+.09f*sinf(x*19)*sinf(z*17));p[0]=x;p[1]=h;p[2]=z;}
 static void param_meshes(void){
  grid("quad",32,32,M_TEX,f_quad);grid("scroll",48,32,M_TEX,f_scroll);grid("bill",24,12,M_TEX,f_bill);
  grid("g_cobble",160,200,M_COBBLE,f_ground);grid("g_sand",160,200,M_SAND,f_ground);grid("g_grass",160,200,M_GRASS,f_ground);grid("g_wood",80,100,M_WOOD,f_ground);grid("g_marble",80,100,M_MARBLE,f_ground);
  grid("w_wood",30,20,M_WOOD2,f_wall);grid("w_stone",30,20,M_STONE,f_wall);grid("w_curtain",300,4,M_CURTAIN,f_wall);
  grid("sea",220,170,M_SEA,f_sea);grid("flag",60,36,M_FLAG,f_flag);grid("sail",30,30,M_SAIL,f_sail);
- grid("frond",120,6,M_LEAF,f_frond);grid("broad",30,8,M_LEAF2,f_broad);grid("hill_green",80,80,M_LEAF2,f_hill);grid("hill_rock",80,80,M_MOUNT,f_hill);
+ grid("frond",120,6,M_LEAF,f_frond);grid("broad",30,8,M_LEAF2,f_broad);grid("hill_green",80,80,M_LEAF2,f_hill);grid("hill_rock",80,80,M_MOUNT,f_hill);grid("bz_peak",220,150,M_ROCK,f_peak);grid("bz_capm",140,60,M_ROCK,f_cap);
 }
 /* ================= storage ================= */
 static void save_all(void){
@@ -97,7 +103,7 @@ static void load_all(void){
    if(fread(M->v,sizeof(Vtx),M->nv,f)!=(size_t)M->nv||fread(M->t,12,M->nt,f)!=(size_t)M->nt)die("bad cache\n");M->part=i;M->twosided=0;}fclose(f);NMESH=n;}
 /* ================= frame data ================= */
 typedef struct{int mesh,pal,tex,deform,flags;float p[4],M[12];}Inst;
-static float E[128];static float*PAL;static int NPAL;static unsigned char*TEXD[64];static int TW[64],TH[64],NTEX;
+static float E[128];static float*PAL;static int NPAL;static unsigned char*TEXD[160];static int TW[160],TH[160],NTEX;
 static float lin8[256];
 static inline float tolin(float c){return powf(mx(c,0),2.2f);}
 static inline float hash3(int x,int y,int z){unsigned h=(unsigned)x*374761393u+(unsigned)y*668265263u+(unsigned)z*1274126177u;h=(h^(h>>13))*1103515245u;return (float)((h>>12)&4095)/4095.f;}
@@ -188,6 +194,17 @@ static v3 surface(const Inst*I,const Mesh*M,int mat,v3 p,float u,float v,v3 w,v3
      float no=mx(0,1-len(sub(p,V(0,.55f,1.02f)))*4.5f);c=V(c.x,c.y*(1-.16f*no),c.z*(1-.14f*no));
      if(sh==0||sh==2){float sb=(p.y<.42f&&p.z>.2f&&p.y>-.2f)?clampf((.42f-p.y)*9,0,1):0;c=V(c.x*(1-.09f*sb),c.y*(1-.06f*sb),c.z*(1-.02f*sb));}
      if(sh==1){float es=mx(0,1-len(V((a.x-.3f)*3.4f,(p.y-.93f)*7,(p.z-.75f)*2.5f)));c=V(c.x*(1-.1f*es),c.y*(1-.25f*es),c.z*(1-.12f*es));}}}break;
+ case M_CONC:{v3 q=M->part>=0?p:w;float m=vnoise(q.x*2.3f,q.y*2.3f,q.z*2.3f),g=vnoise(q.x*19,q.y*19,q.z*19);
+   float st=vnoise(q.x*7.5f,q.y*.55f,q.z*7.5f);c=mul(c,(.8f+.28f*m+.14f*g)*(1-.32f*clampf((st-.55f)*3,0,1)));
+   float yy=q.y*2.2f+50;if(yy-floorf(yy)<.035f)c=mul(c,.78f);bumpa=.07f;bumpf=22;}break;
+ case M_COPPER:{float an=atan2f(p.x,p.z),r=hypotf(p.x,p.z);int sg=(int)floorf(an*64/6.2831853f+.5f),rg=(int)floorf(r*1.3f);
+   c=mul(c,.78f+.42f*hash3(sg,rg,5));float pat=vnoise(p.x*1.8f,p.y*5,p.z*1.8f)+.35f*vnoise(p.x*11,p.y*11,p.z*11);
+   float k=clampf((pat-1.0f+I->p[1])*2.2f,0,1);c=add(mul(c,1-k),mul(V(tolin(.34f),tolin(.55f),tolin(.47f)),k));
+   float rs=r*1.3f-floorf(r*1.3f);if(rs<.05f)c=mul(c,.65f);bumpa=.02f;bumpf=14;}break;
+ case M_REDGLASS:{float f=hash3((int)floorf(p.x*5+p.y*2),(int)floorf(p.y*5-p.x*2),3);c=mul(c,.6f+.8f*f);*emis=I->p[3]*(1.3f+1.5f*f);}break;
+ case M_WBAND:{float an=atan2f(p.x,p.z)*72/6.2831853f+72;int sg=(int)floorf(an);float fr=an-sg;
+   if(fr<.09f||fabsf(p.y-2.01f)<.012f){c=V(tolin(.16f),tolin(.15f),tolin(.16f));}
+   else{float lit=hash3(sg,11,4);if(lit>I->p[1]){*emis=1.2f*(.75f+.5f*vnoise(sg*.7f,p.y*6,0));}else{c=V(tolin(.09f),tolin(.11f),tolin(.17f));}}}break;
  case M_EYE:{float l=len(p);v3 d=mul(p,1/mx(l,1e-6f));float k=d.z;c=V(tolin(.93f),tolin(.91f),tolin(.88f));
    c=mul(c,1-.25f*clampf((.75f-k)*2,0,1));
    float ang=atan2f(d.y,d.x);if(k>.845f){v3 ic=palc(I->pal,M_EYE);ic=V(tolin(ic.x),tolin(ic.y),tolin(ic.z));float r=(1-k)/.155f;
@@ -223,9 +240,18 @@ static v3 surface(const Inst*I,const Mesh*M,int mat,v3 p,float u,float v,v3 w,v3
       if(mat==M_MARBLE){float by_=p.y*3.4f,bx=(p.x+p.z)*2.1f+(((int)floorf(by_))&1)*.5f;if(by_-floorf(by_)<.045f||bx-floorf(bx)<.022f)c=mul(c,.86f);else c=mul(c,.95f+.1f*hash3((int)floorf(bx),(int)floorf(by_),11));}}
     else if(mat==M_MARBLE){float vein=fabsf(sinf((q.x+q.z)*2.2f+m*5));if(vein<.09f)c=mul(c,.72f);
       if(M->part<0){int chk=((int)floorf(w.x*.9f)+(int)floorf(w.z*.9f))&1;if(chk)c=mul(c,.33f);}}
-   if(mat==M_ROCK){bumpa=.25f;bumpf=9;}if(mat==M_STONE&&M->part<0){float by_=w.y*1.8f;float bx=w.x*1.1f+(((int)floorf(by_))&1)*.5f;if(by_-floorf(by_)<.05f||bx-floorf(bx)<.025f)c=mul(c,.55f);}}break;
+   if(mat==M_ROCK){bumpa=M->part<0&&fn<0&&I->deform==0&&M->twosided?.07f:.25f;bumpf=9;}if(mat==M_STONE&&M->part<0){float by_=w.y*1.8f;float bx=w.x*1.1f+(((int)floorf(by_))&1)*.5f;if(by_-floorf(by_)<.05f||bx-floorf(bx)<.025f)c=mul(c,.55f);}}break;
  case M_CURTAIN:{float f=sinf(w.x*6.0f+sinf(w.x*1.7f)*2);c=mul(c,.55f+.5f*f*f);n->x+=cosf(w.x*6.0f+sinf(w.x*1.7f)*2)*.9f;}break;
- case M_TEX:{c=I->tex>=0?sample_tex(I->tex,u,v):c;c=mul(c,1+.06f*(vnoise(u*240,v*240,1)-.5f));}break;
+ case M_TEX:{c=I->tex>=0?sample_tex(I->tex,u,v):c;c=mul(c,1+.06f*(vnoise(u*240,v*240,1)-.5f));
+   if(I->tex>=0&&(I->p[3]>0||I->p[1]>0)){float tx=floorf(u*TW[I->tex]/11.f),ty=floorf(v*TH[I->tex]/11.f);float hh=hash3((int)tx,(int)ty,I->tex);
+     if(I->p[3]>0){float order=(1-v)*.62f+.38f*hh;float d=I->p[3]*1.08f-order;
+       if(d<0){c=V(tolin(.42f),tolin(.39f),tolin(.36f));c=mul(c,.75f+.4f*vnoise(u*60,v*60,2));}
+       else if(d<.05f&&I->p[3]<1){*emis=1.5f*(1-d/.05f);}}
+     if(I->p[1]>0&&!(I->p[0]>0&&u<I->p[0])){float big=vnoise(u*5.5f,v*7,I->tex*1.7f)+.45f*vnoise(u*19,v*24,3)+.18f*hh;
+       float g=c.x*.3f+c.y*.6f+c.z*.1f;c=add(mul(c,1-.5f*I->p[1]),mul(V(g,g,g),.5f*I->p[1]));c=mul(c,1-.3f*I->p[1]*vnoise(u*8,v*3,5));
+       if(big<I->p[1]*1.05f){c=V(tolin(.4f),tolin(.37f),tolin(.34f));c=mul(c,.6f+.6f*vnoise(u*90,v*90,4));}}
+     if(I->p[0]>0&&fabsf(u-I->p[0])<.012f)*emis=2.0f;}
+   }break;
  case M_FLAG:{if(I->tex>=0)c=sample_tex(I->tex,u,v);}break;
  case M_SAIL:{float s=fmodf(u*6,1.f);c=mul(c,(s<.04f?.72f:1)*(.9f+.2f*vnoise(u*9,v*9,I->p[0])));}break;
  case M_CANVAS:{c=mul(c,.86f+.2f*vnoise(p.x*5,p.y*5,p.z*5)+.08f*vnoise(p.x*40,p.y*40,p.z*40));bumpa=.04f;bumpf=20;}break;
@@ -237,7 +263,11 @@ static v3 surface(const Inst*I,const Mesh*M,int mat,v3 p,float u,float v,v3 w,v3
  if(bumpa>0){v3 q=mul(M->part>=0?p:w,bumpf);float e=.4f,c0=vnoise(q.x,q.y,q.z);
   v3 g=V((vnoise(q.x+e,q.y,q.z)-c0)/e,(vnoise(q.x,q.y+e,q.z)-c0)/e,(vnoise(q.x,q.y,q.z+e)-c0)/e);
   g=sub(g,mul(*n,dot(g,*n)));*n=sub(*n,mul(g,bumpa));}
- *n=nrm(*n);return c;}
+ *n=nrm(*n);
+ if(I->p[2]>0&&mat!=M_TEX&&mat!=M_WBAND&&mat!=M_REDGLASS){float nz_=vnoise(w.x*2.6f,w.y*2.6f,w.z*2.6f)+.35f*vnoise(w.x*13,w.y*13,w.z*13);
+   float k=clampf((n->y-.42f)*3.2f,0,1)*clampf((I->p[2]*1.55f-nz_)*4,0,1);
+   if(k>0){float sp=hash3((int)floorf(w.x*55),(int)floorf(w.y*55),(int)floorf(w.z*55))>.992f?1.5f:1;c=add(mul(c,1-k),mul(V(.72f,.77f,.9f),k*sp*(.9f+.14f*nz_)));}}
+ return c;}
 /* ================= passes ================= */
 static void gbuffer_pass(void){
  #pragma omp parallel for schedule(dynamic,16)
@@ -313,12 +343,12 @@ static void light_pass(void){
   v3 col=V(A.x*(key.x*lit*aoc+fill.x*kf+amb.x*ks+gnd.x*kg),A.y*(key.y*lit*aoc+fill.y*kf+amb.y*ks+gnd.y*kg),A.z*(key.z*lit*aoc+fill.z*kf+amb.z*ks+gnd.z*kg));
   if(skin){float term=clampf(1-fabsf(dk-.06f)*2.6f,0,1)*(.3f+.7f*sh);col=add(col,V(.13f*term*A.x*1.6f,.028f*term*A.y,.008f*term*A.z));col=add(col,mul(V(.05f,.008f,.004f),(1-nv)*ao));}
   float gloss,spec;switch(m){case M_EYE:gloss=420;spec=2.4f;break;case M_GOLD:case M_GEM:gloss=55;spec=1.3f;break;case M_HAIR:gloss=42;spec=.16f;break;case M_SKIN:gloss=22;spec=.1f;break;case M_LIP:case M_TONGUE:case M_TEETH:gloss=60;spec=.28f;break;
-    case M_LEATHER:case M_BOOT:gloss=40;spec=.3f;break;case M_MARBLE:gloss=120;spec=.4f;break;case M_SEA:gloss=170;spec=1.6f;break;case M_LEAF:case M_LEAF2:gloss=30;spec=.14f;break;case M_WOOD:case M_WOOD2:gloss=35;spec=.1f;break;
+    case M_LEATHER:case M_BOOT:gloss=40;spec=.3f;break;case M_COPPER:gloss=48;spec=.5f;break;case M_REDGLASS:gloss=240;spec=1.7f;break;case M_MARBLE:gloss=120;spec=.4f;break;case M_SEA:gloss=170;spec=1.6f;break;case M_LEAF:case M_LEAF2:gloss=30;spec=.14f;break;case M_WOOD:case M_WOOD2:gloss=35;spec=.1f;break;
     case M_IRON:gloss=30;spec=.35f;break;case M_COBBLE:gloss=45;spec=.22f;break;case M_WINDOW:gloss=200;spec=.6f;break;default:gloss=14;spec=.035f;}
   v3 hv=nrm(add(L,Vv));float hs=clampf(dot(n,hv),0,1);
   if(hs>.5f){float s=powf(hs,gloss)*spec*sh;v3 sc=m==M_GOLD?mul(A,2.2f):V(1,.9f,.75f);col=add(col,V(sc.x*s*key.x*.45f,sc.y*s*key.y*.5f,sc.z*s*key.z*.6f));}
   float fr=powf(1-nv,2.4f);
-  float rim=clampf(dot(n,R)*.9f+.3f,0,1)*fr*ao;if(m==M_COBBLE||m==M_SAND||m==M_GRASS||m==M_SEA||m==M_MARBLE)rim*=.12f;if(m==M_HAT)rim*=1.2f;
+  float rim=clampf(dot(n,R)*.9f+.3f,0,1)*fr*ao;if(m==M_COBBLE||m==M_SAND||m==M_GRASS||m==M_SEA||m==M_MARBLE)rim*=.12f;if(m==M_CONC||m==M_ROCK)rim*=.45f;if(m==M_HAT)rim*=1.2f;
   col=add(col,mul(rimc,rim*(.35f+1.2f*mn(1,A.x+A.y+A.z))*.7f));
   if(m==M_HAT||m==M_HAIR)col=add(col,mul(A,fr*.9f));
   if(m==M_FUR){col=add(col,mul(add(mul(A,1.6f),mul(rimc,.035f)),powf(1-nv,1.8f)*(.35f+.65f*ao)));}

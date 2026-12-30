@@ -21,7 +21,7 @@ static inline float poly(float x,float y,const float*v,int n){float d=(x-v[0])*(
 
 #define MATS X(NONE)X(SKIN)X(EYE)X(HAIR)X(HAT)X(BAND)X(GOLD)X(COAT)X(VEST)X(WHITE)X(LIP)X(MOUTH)X(TEETH)X(TONGUE)X(LAPEL)X(CUFF)X(PANTS)X(BOOT)\
  X(WOOD)X(WOOD2)X(IRON)X(STONE)X(HOUSE)X(HOUSE2)X(HOUSE3)X(WINDOW)X(FRAME)X(ROOF)X(LAMP)X(GLASS)X(COBBLE)X(SAND)X(GRASS)X(LEAF)X(LEAF2)X(TRUNK)X(ROCK)\
- X(CANVAS)X(CLOTH)X(CLOTH2)X(LEATHER)X(ROPE)X(TEX)X(SEA)X(FLAG)X(SAIL)X(FLAME)X(WAX)X(MARBLE)X(CURTAIN)X(PAPER)X(FUR)X(GEM)X(CLOUD)X(MOUNT)
+ X(CANVAS)X(CLOTH)X(CLOTH2)X(LEATHER)X(ROPE)X(TEX)X(SEA)X(FLAG)X(SAIL)X(FLAME)X(WAX)X(MARBLE)X(CURTAIN)X(PAPER)X(FUR)X(GEM)X(CLOUD)X(MOUNT)X(CONC)X(COPPER)X(REDGLASS)X(WBAND)
 #define X(n) M_##n,
 enum{MATS NMAT};
 #undef X
@@ -232,6 +232,16 @@ static void hat(v3 p,H*h,int kind){
   v3 b0=V(-.46f,2.12f,.42f),b1=V(-1.05f,2.68f,.12f),b2=V(-1.2f,3.05f,-.25f);
   float g=smin(cap(q,b0,b1,.05f,.15f),cap(q,b1,b2,.15f,.03f),.05f);U(h,(g+fz)*.8f,M_GEM);
   U(h,sph(q,V(-1.04f,2.74f,.22f),.09f),M_GOLD);
+ }else if(kind==18){ /* rebel's lambskin kalpak */
+  float f=1-clampf((q.y-1.8f)*.16f,0,.22f);v3 k=V(q.x,q.y-q.z*.07f,q.z);
+  U(h,cyl(k,V(0,2.14f,-.05f),.8f*f,.5f,.24f)+sinf(q.x*31)*sinf(q.y*29)*sinf(q.z*33)*.018f,M_FUR);
+  U(h,ell(q,V(0,1.98f,.74f),V(.11f,.14f,.05f)),M_GOLD);
+ }else if(kind==19){ /* hard hat */
+  U(h,mx(ell(q,V(0,1.72f,-.02f),V(.86f,.68f,.9f)),1.68f-q.y),M_HAT);U(h,cyl(q,V(0,1.7f,.04f),1.0f,.04f,.03f),M_HAT);
+  U(h,cap(q,V(0,2.4f,-.55f),V(0,2.4f,.45f),.08f,.08f),M_HAT);U(h,box(q,V(0,1.98f,.78f),V(.16f,.1f,.08f),.04f),M_IRON);
+ }else if(kind==20){ /* fez with tassel */
+  U(h,cyl(q,V(0,2.14f,-.06f),.62f-clampf((q.y-1.9f)*.14f,0,.1f),.42f,.1f),M_BAND);
+  U(h,cap(q,V(0,2.58f,-.06f),V(.5f,2.3f,-.3f),.025f,.025f),M_IRON);U(h,cap(q,V(.5f,2.3f,-.3f),V(.58f,1.95f,-.34f),.05f,.1f),M_IRON);
  }else{ /* lady hat with feather */
   v3 t=V(q.x,q.y-q.z*.14f+q.x*.06f,q.z);
   U(h,cyl(t,V(0,1.94,-.12),1.32f,.04f,.035f),M_HAT);U(h,ell(t,V(0,2.06,-.12),V(.66,.42,.66)),M_HAT);
@@ -1347,6 +1357,7 @@ static void falem(v3 p,H*h){ /* Samoan open house: stone floor, ring of posts, h
  U(h,mx(r-2.3f,fabsf(p.y-2.02f)-.09f),M_WOOD2);
  {float d=mx(ell(p,V(0,2.05f,0),V(2.6f,1.85f,2.6f)),2.05f-p.y);d+=sinf(p.y*17)*.02f+sinf(an*46)*.012f;U(h,d*.8f,M_ROPE);}
  U(h,cap(p,V(0,3.82f,0),V(0,4.2f,0),.12f,.03f),M_WOOD2);}
+#include "buzludzha.h"
 static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
  case 0:head(p,&h,q->a,q->b);break;case 1:eyeball(p,&h);break;case 2:lid_up(p,&h,q->a);break;case 3:lid_down(p,&h);break;case 4:brow(p,&h,q->a);break;
  case 5:hair(p,&h,q->a);break;case 6:facial(p,&h,q->a);break;case 7:hat(p,&h,q->a);break;case 8:torso(p,&h,q->a);break;case 9:neck(p,&h);break;
@@ -1358,7 +1369,8 @@ static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
  case 52:wallseg(p,&h);break;case 53:tower(p,&h);break;case 54:ridge(p,&h);break;case 55:peak(p,&h);break;case 56:claysoldier(p,&h);break;case 57:horse(p,&h);break;case 58:globe(p,&h);break;case 59:bowl(p,&h);break;case 60:brickm(p,&h);break;case 61:forerobe(p,&h);break;
  case 62:tajbody(p,&h);break;case 63:tajdome(p,&h);break;case 64:chhatri(p,&h);break;case 65:minaret(p,&h);break;case 66:plinth(p,&h);break;case 67:cypress(p,&h);break;case 68:bush(p,&h);break;case 69:fortwall(p,&h);break;case 70:jharokha(p,&h);break;case 71:cenotaph(p,&h);break;
  case 72:elebody(p,&h);break;case 73:eleleg(p,&h);break;case 74:eletrunk(p,&h);break;case 75:eleear(p,&h);break;case 76:birdbody(p,&h);break;case 77:birdwing(p,&h);break;case 78:thigh(p,&h);break;case 79:shin(p,&h);break;case 80:petal(p,&h);break;
- case 81:goldframe(p,&h);break;case 82:louvrebay(p,&h);break;case 83:louvrepav(p,&h);break;case 84:eiffel(p,&h);break;case 85:ironhook(p,&h);break;case 86:glasses(p,&h);break;case 87:coattail(p,&h);break;case 88:easel(p,&h);break;case 89:stairs(p,&h);break;case 90:doorleaf(p,&h);break;case 91:doorknob(p,&h);break;case 92:doorframe(p,&h);break;case 93:trunkbox(p,&h);break;case 94:trunklid(p,&h);break;case 95:bedm(p,&h);break;case 96:loco(p,&h);break;case 97:wagon(p,&h);break;case 98:trainwheel(p,&h);break;case 99:duomo(p,&h);break;case 100:campanile(p,&h);break;case 101:stanchion(p,&h);break;case 102:magnifier(p,&h);break;case 103:screwdriver(p,&h);break;case 104:gearw(p,&h,q->a);break;case 105:dialm(p,&h);break;case 106:pillarm(p,&h,q->a);break;case 107:lecternm(p,&h);break;case 108:ju52m(p,&h);break;case 109:apropm(p,&h);break;case 110:mugm(p,&h);break;case 111:firem(p,&h);break;case 112:ringm(p,&h);break;case 113:chunkm(p,&h);break;case 114:cuckoom(p,&h);break;case 115:islem(p,&h);break;case 116:cellhousem(p,&h);break;case 117:lighthousem(p,&h);break;case 118:watertowerm(p,&h);break;case 119:bridgem(p,&h);break;case 120:tubem(p,&h);break;case 121:cellfrontm(p,&h);break;case 122:spoonm(p,&h);break;case 123:ventm(p,&h);break;case 124:bellowsm(p,&h);break;case 125:concendm(p,&h);break;case 126:raftm(p,&h);break;case 127:raincoatm(p,&h);break;case 128:paddlem(p,&h);break;case 129:vestm(p,&h);break;case 130:chimneym(p,&h);break;case 131:pastem(p,&h);break;case 132:rollm(p,&h);break;case 133:orbm(p,&h);break;case 134:blobm(p,&h);break;case 135:moonballm(p,&h);break;case 136:batwingm(p,&h);break;case 137:beaverm(p,&h);break;case 138:ugoatm(p,&h);break;case 139:bisonm(p,&h);break;case 140:crystalm(p,&h);break;case 141:lensm(p,&h);break;case 142:scopem(p,&h);break;case 143:furtorsom(p,&h);break;case 144:bheadm(p,&h);break;case 145:bjawm(p,&h);break;case 146:btorsom(p,&h);break;case 147:bupm(p,&h);break;case 148:bforem(p,&h);break;case 149:bthighm(p,&h);break;case 150:bshinm(p,&h);break;case 151:btailm(p,&h);break;case 152:trackm(p,&h);break;case 153:leverm(p,&h);break;case 154:leverbasem(p,&h);break;case 155:sigpostm(p,&h);break;case 156:sigarmm(p,&h);break;case 157:cabinm(p,&h);break;case 158:trolleym(p,&h);break;case 159:peglegm(p,&h);break;case 160:acaciam(p,&h);break;case 161:oxm(p,&h);break;case 162:carriagem(p,&h);break;case 163:bottlem(p,&h);break;case 164:flagpolem(p,&h);break;case 165:hipsm(p,&h);break;case 166:linerm(p,&h);break;case 167:phonem(p,&h);break;case 168:flowerm(p,&h);break;case 169:heart3m(p,&h);break;case 170:pugbodym(p,&h);break;case 171:puglegm(p,&h);break;case 172:pugheadm(p,&h);break;case 173:pugtonguem(p,&h);break;case 174:fwingm(p,&h);break;case 175:cutfairym(p,&h);break;case 176:boxcamm(p,&h);break;case 177:shroomm(p,&h);break;case 178:falem(p,&h);break;}
+ case 81:goldframe(p,&h);break;case 82:louvrebay(p,&h);break;case 83:louvrepav(p,&h);break;case 84:eiffel(p,&h);break;case 85:ironhook(p,&h);break;case 86:glasses(p,&h);break;case 87:coattail(p,&h);break;case 88:easel(p,&h);break;case 89:stairs(p,&h);break;case 90:doorleaf(p,&h);break;case 91:doorknob(p,&h);break;case 92:doorframe(p,&h);break;case 93:trunkbox(p,&h);break;case 94:trunklid(p,&h);break;case 95:bedm(p,&h);break;case 96:loco(p,&h);break;case 97:wagon(p,&h);break;case 98:trainwheel(p,&h);break;case 99:duomo(p,&h);break;case 100:campanile(p,&h);break;case 101:stanchion(p,&h);break;case 102:magnifier(p,&h);break;case 103:screwdriver(p,&h);break;case 104:gearw(p,&h,q->a);break;case 105:dialm(p,&h);break;case 106:pillarm(p,&h,q->a);break;case 107:lecternm(p,&h);break;case 108:ju52m(p,&h);break;case 109:apropm(p,&h);break;case 110:mugm(p,&h);break;case 111:firem(p,&h);break;case 112:ringm(p,&h);break;case 113:chunkm(p,&h);break;case 114:cuckoom(p,&h);break;case 115:islem(p,&h);break;case 116:cellhousem(p,&h);break;case 117:lighthousem(p,&h);break;case 118:watertowerm(p,&h);break;case 119:bridgem(p,&h);break;case 120:tubem(p,&h);break;case 121:cellfrontm(p,&h);break;case 122:spoonm(p,&h);break;case 123:ventm(p,&h);break;case 124:bellowsm(p,&h);break;case 125:concendm(p,&h);break;case 126:raftm(p,&h);break;case 127:raincoatm(p,&h);break;case 128:paddlem(p,&h);break;case 129:vestm(p,&h);break;case 130:chimneym(p,&h);break;case 131:pastem(p,&h);break;case 132:rollm(p,&h);break;case 133:orbm(p,&h);break;case 134:blobm(p,&h);break;case 135:moonballm(p,&h);break;case 136:batwingm(p,&h);break;case 137:beaverm(p,&h);break;case 138:ugoatm(p,&h);break;case 139:bisonm(p,&h);break;case 140:crystalm(p,&h);break;case 141:lensm(p,&h);break;case 142:scopem(p,&h);break;case 143:furtorsom(p,&h);break;case 144:bheadm(p,&h);break;case 145:bjawm(p,&h);break;case 146:btorsom(p,&h);break;case 147:bupm(p,&h);break;case 148:bforem(p,&h);break;case 149:bthighm(p,&h);break;case 150:bshinm(p,&h);break;case 151:btailm(p,&h);break;case 152:trackm(p,&h);break;case 153:leverm(p,&h);break;case 154:leverbasem(p,&h);break;case 155:sigpostm(p,&h);break;case 156:sigarmm(p,&h);break;case 157:cabinm(p,&h);break;case 158:trolleym(p,&h);break;case 159:peglegm(p,&h);break;case 160:acaciam(p,&h);break;case 161:oxm(p,&h);break;case 162:carriagem(p,&h);break;case 163:bottlem(p,&h);break;case 164:flagpolem(p,&h);break;case 165:hipsm(p,&h);break;case 166:linerm(p,&h);break;case 167:phonem(p,&h);break;case 168:flowerm(p,&h);break;case 169:heart3m(p,&h);break;case 170:pugbodym(p,&h);break;case 171:puglegm(p,&h);break;case 172:pugheadm(p,&h);break;case 173:pugtonguem(p,&h);break;case 174:fwingm(p,&h);break;case 175:cutfairym(p,&h);break;case 176:boxcamm(p,&h);break;case 177:shroomm(p,&h);break;case 178:falem(p,&h);break;
+ case 179:bz_body(p,&h);break;case 180:bz_roofw(p,&h);break;case 181:bz_cap(p,&h);break;case 182:bz_ribw(p,&h);break;case 183:bz_entry(p,&h);break;case 184:bz_stairs(p,&h);break;case 185:bz_tower(p,&h);break;case 186:bz_star(p,&h);break;case 187:bz_shard(p,&h);break;case 188:bz_slab(p,&h);break;case 189:bz_rifle(p,&h);break;case 190:bz_man(p,&h);break;case 191:bz_manup(p,&h);break;case 192:bz_worker(p,&h);break;case 193:bz_workerup(p,&h);break;case 194:bz_rebel(p,&h);break;case 195:bz_soldier(p,&h);break;case 196:bz_chute(p,&h);break;case 197:bz_crane(p,&h);break;case 198:bz_scaffold(p,&h);break;case 199:bz_detonator(p,&h);break;case 200:bz_plunger(p,&h);break;case 201:bz_dynamite(p,&h);break;case 202:bz_envelope(p,&h);break;}
  return h;}
 static int make_parts(Part*P){int n=0;
  #define ADD(nm,f,a_,b_,x0,y0,z0,x1,y1,z1,v) do{Part*q=&P[n++];snprintf(q->name,32,nm);q->fn=f;q->a=a_;q->b=b_;q->lo[0]=x0;q->lo[1]=y0;q->lo[2]=z0;q->hi[0]=x1;q->hi[1]=y1;q->hi[2]=z1;q->vs=v;}while(0)
@@ -1492,4 +1504,29 @@ static int make_parts(Part*P){int n=0;
  ADD("fwing",174,0,0,-.1f,-.75f,-.08f,1.75f,1.35f,.08f,.011f);ADD("cutfairy",175,0,0,-1.2f,-.08f,-.08f,1.3f,2.2f,.1f,.011f);
  ADD("boxcam",176,0,0,-.76f,-.6f,-.74f,.8f,.84f,1.02f,.012f);ADD("shroom",177,0,0,-.68f,-.08f,-.68f,.68f,1.34f,.68f,.014f);
  ADD("fale",178,0,0,-2.66f,-.08f,-2.66f,2.66f,4.3f,2.66f,.033f);
+  ADD("bz_body",179,0,0,-6.300f,-0.050f,-6.300f,6.300f,2.550f,6.300f,0.038f);
+ ADD("bz_roofw",180,0,0,-1.300f,2.300f,0.900f,1.300f,3.980f,6.150f,0.022f);
+ ADD("bz_cap",181,0,0,-1.350f,3.650f,-1.350f,1.350f,4.180f,1.350f,0.028f);
+ ADD("bz_ribw",182,0,0,-1.300f,2.300f,0.900f,1.300f,3.900f,6.150f,0.022f);
+ ADD("bz_entry",183,0,0,-3.500f,-0.050f,2.950f,3.500f,1.900f,5.350f,0.024f);
+ ADD("bz_stairs",184,0,0,-2.450f,-0.100f,4.750f,2.450f,0.400f,7.050f,0.022f);
+ ADD("bz_tower",185,0,0,-1.600f,-0.050f,-1.150f,1.600f,14.100f,1.150f,0.036f);
+ ADD("bz_star",186,0,0,-1.050f,-0.900f,-0.220f,1.050f,1.080f,0.220f,0.012f);
+ ADD("bz_shard",187,0,0,-0.600f,-0.650f,-0.120f,0.700f,0.720f,0.120f,0.012f);
+ ADD("bz_slab",188,0,0,-0.530f,-0.530f,-0.530f,0.530f,0.530f,0.530f,0.03f);
+ ADD("bz_rifle",189,0,0,-1.650f,-0.650f,-0.150f,2.050f,0.280f,0.150f,0.014f);
+ ADD("bz_man",190,0,0,-0.500f,-0.020f,-0.300f,0.500f,1.850f,0.300f,0.022f);
+ ADD("bz_manup",191,0,0,-0.780f,-0.020f,-0.300f,0.780f,2.180f,0.300f,0.022f);
+ ADD("bz_worker",192,0,0,-0.500f,-0.020f,-0.300f,0.500f,1.920f,0.300f,0.022f);
+ ADD("bz_workerup",193,0,0,-0.780f,-0.020f,-0.300f,0.780f,2.180f,0.300f,0.022f);
+ ADD("bz_rebel",194,0,0,-0.500f,-0.020f,-0.300f,0.500f,1.950f,0.300f,0.022f);
+ ADD("bz_soldier",195,0,0,-0.500f,-0.020f,-0.300f,0.500f,1.950f,0.300f,0.022f);
+ ADD("bz_chute",196,0,0,-1.650f,-1.000f,-1.650f,1.650f,4.220f,1.650f,0.022f);
+ ADD("bz_crane",197,0,0,-2.350f,-0.030f,-0.820f,7.150f,10.750f,0.820f,0.036f);
+ ADD("bz_scaffold",198,0,0,-1.080f,-0.050f,-0.480f,1.080f,1.680f,0.480f,0.018f);
+ ADD("bz_detonator",199,0,0,-0.620f,-0.020f,-0.460f,0.620f,1.120f,0.460f,0.02f);
+ ADD("bz_plunger",200,0,0,-0.520f,-0.060f,-0.120f,0.520f,1.020f,0.120f,0.012f);
+ ADD("bz_dynamite",201,0,0,-0.560f,-0.020f,-0.220f,0.560f,1.080f,0.300f,0.012f);
+ ADD("bz_envelope",202,0,0,-0.840f,-0.540f,-0.080f,0.840f,0.540f,0.100f,0.01f);
+ ADD("kalpak",7,18,0,-.95f,1.4f,-1.0f,.95f,2.8f,1.0f,.012f);ADD("hardhat",7,19,0,-1.1f,1.55f,-1.1f,1.1f,2.55f,1.1f,.013f);ADD("fez",7,20,0,-.85f,1.6f,-.85f,.85f,2.72f,.8f,.012f);
  return n;}
