@@ -12,3 +12,4 @@
 - 2026-12-28 | This Railway Worker Was a BABOON 🐒🚂 (Jack, 3D film style) | https://www.youtube.com/watch?v=sOuUkz-_nqI (uploaded via Zapier; made public 2026-12-28 about 14:50 on user request)
 - 2026-12-29 | He Declared Himself Emperor of America 👑 (Emperor Norton, 3D film style) | https://www.youtube.com/watch?v=R6plupFczSo (scheduled 2026-12-29 19:00 Sofia, uploaded via Windsor)
 - 2026-12-29 | This Girl Was Sent Through the MAIL 📦 (May Pierstorff, 3D film style) | https://www.youtube.com/watch?v=rMLwkwKKm4k (uploaded via Zapier, scheduled 2026-12-29 23:00 Sofia via Windsor)
+- 2026-12-30 | Two Girls Fooled Sherlock Holmes' Creator 🧚 (Cottingley fairies, 3D film style) | https://www.youtube.com/watch?v=75lsztSKadU (scheduled 2026-12-30 19:00 Sofia, uploaded via Windsor)
