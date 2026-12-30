@@ -149,5 +149,20 @@
       "Shorts"
     ],
     "uploaded": "https://www.youtube.com/watch?v=_pw5kLDXRjY"
+  },
+  {
+    "date": "2026-12-31",
+    "video": "videos/2026-12-31-chernobyl.mp4",
+    "thumbnail": "videos/2026-12-31-chernobyl.jpg",
+    "title": "The Safety Button That Backfired ☢️",
+    "description": "Chernobyl, 26 April 1986: the night an emergency stop may have made things worse, and the people who paid for it.",
+    "tags": [
+      "Chernobyl",
+      "Pripyat",
+      "history",
+      "nuclear disaster",
+      "Shorts"
+    ],
+    "uploaded": "https://www.youtube.com/watch?v=DaBE8ltOS3k"
   }
 ]
