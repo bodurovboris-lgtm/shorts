@@ -16,3 +16,4 @@
 - 2026-12-30 | This Country DELETED December 30th 🤯 (Samoa 2011, 3D film style) | https://www.youtube.com/watch?v=U7v35D_Cunw (uploaded via Zapier, scheduled 2026-12-30 23:00 Sofia via Windsor)
 - 2026-12-30 | Bulgaria Left a UFO on a Mountain 🛸 (Buzludzha, 3D film style) | https://www.youtube.com/watch?v=_pw5kLDXRjY (uploaded via Zapier as public on user request, about 21:22 Sofia)
 - 2026-12-31 | The Safety Button That Backfired ☢️ (Chernobyl, 3D film style) | https://www.youtube.com/watch?v=DaBE8ltOS3k (uploaded via Zapier as public on user request, about 00:19 Sofia)
+- 2026-12-31 | He Did Everything Wrong and Got Rich 🤯 (Timothy Dexter, 3D film style) | https://www.youtube.com/watch?v=FxjldMkgPXE (scheduled 2026-12-31 19:00 Sofia, uploaded via Windsor)
