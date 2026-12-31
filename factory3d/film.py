@@ -13,7 +13,7 @@ sys.dont_write_bytecode=True
 def build():
     """compile the renderer and mesh the models once; redone when parts.h or r3d.c change"""
     os.makedirs(BUILD+'/mesh',exist_ok=True)
-    newest=max(os.path.getmtime(f'{HERE}/{f}') for f in('r3d.c','parts.h','buzludzha.h','chernobyl.h'))
+    newest=max(os.path.getmtime(f'{HERE}/{f}') for f in('r3d.c','parts.h','buzludzha.h','chernobyl.h','newyear.h'))
     exe=BUILD+'/r3d'
     if not os.path.exists(exe) or os.path.getmtime(exe)<newest or not os.path.exists(BUILD+'/mesh/all.bin'):
         subprocess.run(['gcc','-O3','-march=native','-ffast-math','-fopenmp','-o',exe,f'{HERE}/r3d.c','-lm'],check=True)
@@ -70,7 +70,7 @@ elif mode=='still':
         name=f'{STORY}/stills/s{i:02d}_{int(u*100):04d}.jpg';cv2.imwrite(name,cv2.cvtColor(img,cv2.COLOR_RGB2BGR),[1,93]);print(name,round(time.time()-t0,2),'s')
     R.close()
 elif mode=='render':      # one block of frames (used by "video")
-    a,b=int(sys.argv[3]),min(N,int(sys.argv[4]));R=core.Renderer(1);name=f'{STORY}/seg/{a:05d}.mp4';tmp=name+'.part.mp4'
+    a,b=int(sys.argv[3]),min(N,int(sys.argv[4]));R=core.Renderer(int(os.environ.get('R3D_THREADS',1)));name=f'{STORY}/seg/{a:05d}.mp4';tmp=name+'.part.mp4'
     ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-preset','medium','-crf','17','-pix_fmt','yuv420p',tmp],stdin=subprocess.PIPE)
     for n in range(a,b):ff.stdin.write(frame(R,n).tobytes())
     ff.stdin.close();assert ff.wait()==0;R.close();os.rename(tmp,name);print('done',a,b,flush=True)
@@ -78,8 +78,11 @@ elif mode=='video':
     os.makedirs(STORY+'/seg',exist_ok=True)
     # finished blocks are kept, so a stopped run can be continued; delete <story>/seg after changing anything
     todo=[a for a in range(0,N,90) if not os.path.exists(f'{STORY}/seg/{a:05d}.mp4')]
-    def block(a):subprocess.run([sys.executable,f'{HERE}/film.py',STORY,'render',str(a),str(a+90)],check=True)
-    with ThreadPoolExecutor(os.cpu_count() or 2) as ex:list(ex.map(block,todo))
+    # one renderer holds about 2.7 GB, so run one per 6 GB of memory and let them share the cores
+    cpus=os.cpu_count() or 2;gb=os.sysconf('SC_PHYS_PAGES')*os.sysconf('SC_PAGE_SIZE')/2**30
+    workers=int(os.environ.get('R3D_WORKERS',0)) or max(1,min(cpus,int(gb//6)));env=dict(os.environ,R3D_THREADS=str(max(1,cpus//workers)))
+    def block(a):subprocess.run([sys.executable,f'{HERE}/film.py',STORY,'render',str(a),str(a+90)],check=True,env=env)
+    with ThreadPoolExecutor(workers) as ex:list(ex.map(block,todo))
     audio.mix(STORY,json.load(open(STORY+'/storyboard.json')),TL,scenes.sound)
     open(STORY+'/seg/parts.txt','w').write(''.join(f"file '{STORY}/seg/{a:05d}.mp4'\n" for a in range(0,N,90)))
     log=subprocess.run(['ffmpeg','-nostats','-i',STORY+'/mix.wav','-af','ebur128','-f','null','-'],capture_output=True,text=True,check=True).stderr

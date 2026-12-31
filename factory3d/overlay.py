@@ -295,3 +295,55 @@ def apply(frame,ov,t):
     for o in ov:
         kind,a=o[0],o[1:]
         globals()[kind](frame,*a)
+def fireworks(frame,t,bursts,seed=2):
+    """bursts: [(start time, x, y, radius, colour)] - additive sparks that open, fall and fade"""
+    H,W=frame.shape[:2];lay=np.zeros((H//2,W//2,3),np.uint8);any_=False
+    for j,(a,x,y,R,col) in enumerate(bursts):
+        v=t-a
+        if v<0 or v>1.7:continue
+        any_=True;r=random.Random(seed*31+j)
+        fade=max(0,1-v/1.7)**1.2
+        for i in range(90):
+            an=r.uniform(0,6.283);sp=r.uniform(.35,1.0)
+            def pos(tt):
+                k=1-math.exp(-tt*3.4);return (x+math.cos(an)*R*sp*k,y+math.sin(an)*R*sp*k+110*tt*tt)
+            p0,p1=pos(max(0,v-.09)),pos(v)
+            c=tuple(int(min(255,cc*fade*(1.15 if i%5 else 1.6))) for cc in col)
+            cv2.line(lay,(int(p0[0]/2),int(p0[1]/2)),(int(p1[0]/2),int(p1[1]/2)),c,3,cv2.LINE_AA)
+    if not any_:return
+    glow_=cv2.GaussianBlur(lay,(0,0),9)
+    add=cv2.resize(lay,(W,H)).astype(np.float32)*1.1+cv2.resize(glow_,(W,H)).astype(np.float32)*2.4
+    frame[:]=np.clip(frame+add,0,255).astype(np.uint8)
+def embers(frame,t,n=130,k=1.0,seed=9,speed=420,color=(255,150,60)):
+    """hot ash drifting down"""
+    if k<=0:return
+    r=random.Random(seed)
+    for i in range(int(n)):
+        x=r.uniform(-60,1140)+math.sin(t*r.uniform(1,3)+i)*26;y=(r.uniform(0,2000)+t*speed*r.uniform(.6,1.4))%2000-40;rad=r.choice((3,3,4,6))
+        over(frame,dot(rad,color),x,y,alpha=k*(.55+.45*abs(math.sin(t*r.uniform(3,9)+i))))
+@lru_cache(None)
+def paperbit(w,h,color):
+    out=np.zeros((h,w,4),np.float32);out[...,:3]=color;out[...,3]=255;return out
+def confetti(frame,t,n=120,k=1.0,seed=4):
+    if k<=0:return
+    r=random.Random(seed);cols=((255,196,61),(255,90,90),(120,220,255),(150,255,180),(230,150,255),(255,255,255))
+    for i in range(int(n)):
+        x=r.uniform(0,1080)+math.sin(t*r.uniform(.8,2.2)+i)*60;y=(r.uniform(0,2100)+t*r.uniform(160,420))%2100-90
+        over(frame,paperbit(14,26,cols[i%6]),x,y,.6+.7*abs(math.sin(t*r.uniform(2,6)+i)),t*r.uniform(-4,4)+i,k)
+def snow(frame,t,n=150,k=1.0,seed=12):
+    if k<=0:return
+    r=random.Random(seed)
+    for i in range(n):
+        x=(r.uniform(0,1080)+math.sin(t*r.uniform(.6,1.6)+i)*40+t*30)%1100;y=(r.uniform(0,1960)+t*r.uniform(110,300))%1960-20
+        over(frame,dot(r.choice((3,4,4,6)),(240,246,255)),x,y,alpha=k*.85)
+def punct(frame,t,start,n=80,seed=6,color=(255,217,61)):
+    """a shower of commas, dots and marks from above"""
+    v=t-start
+    if v<0:return
+    r=random.Random(seed);marks=',.!?;:,.,'
+    for i in range(n):
+        d=r.uniform(0,1.6);x=r.uniform(60,1020);sp=r.uniform(600,1000);ch=marks[i%len(marks)];rot=r.uniform(-1,1);sz=r.choice((120,150,190))
+        a=v-d
+        if a<0:continue
+        y=-80+a*sp
+        if y<2000:over(frame,letter(ch,sz,color),x+math.sin(a*5+i)*24,y,1,rot+a*2*(1 if i%2 else -1))

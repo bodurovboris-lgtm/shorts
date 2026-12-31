@@ -1371,7 +1371,9 @@ static void falem(v3 p,H*h){ /* Samoan open house: stone floor, ring of posts, h
  U(h,cap(p,V(0,3.82f,0),V(0,4.2f,0),.12f,.03f),M_WOOD2);}
 #include "buzludzha.h"
 #include "chernobyl.h"
+#include "newyear.h"
 static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
+ case 237:catm(p,&h);break;case 238:ratm(p,&h);break;case 239:mittenm(p,&h);break;case 240:warmpanm(p,&h);break;case 241:timestowerm(p,&h);break;
  case 0:head(p,&h,q->a,q->b);break;case 1:eyeball(p,&h);break;case 2:lid_up(p,&h,q->a);break;case 3:lid_down(p,&h);break;case 4:brow(p,&h,q->a);break;
  case 5:hair(p,&h,q->a);break;case 6:facial(p,&h,q->a);break;case 7:hat(p,&h,q->a);break;case 8:torso(p,&h,q->a);break;case 9:neck(p,&h);break;
  case 10:legs(p,&h);break;case 11:skirt(p,&h);break;case 12:upper(p,&h);break;case 13:upper_puff(p,&h);break;case 14:fore(p,&h,q->a);break;case 15:hand(p,&h,q->a);break;
@@ -1579,4 +1581,7 @@ static int make_parts(Part*P){int n=0;
  ADD("cn_horse",236,0,0,-1.550f,-0.020f,-0.550f,1.820f,3.000f,0.550f,0.022f);
  ADD("cn_helmet",7,21,0,-1.1f,1.55f,-1.1f,1.1f,2.75f,1.1f,.013f);ADD("cn_cap",7,22,0,-.9f,1.6f,-.95f,.9f,2.6f,.9f,.012f);
  ADD("cn_resp",6,4,0,-.85f,.3f,0.0f,.85f,1.2f,1.25f,.012f);ADD("cn_mask",6,5,0,-.95f,.1f,-.1f,.95f,1.55f,1.15f,.012f);
+ ADD("cat",237,0,0,-.8f,-.08f,-.95f,.92f,2.0f,.9f,.012f);ADD("rat",238,0,0,-.45f,-.05f,-1.4f,.45f,.75f,.8f,.009f);
+ ADD("mitten",239,0,0,-.4f,-.05f,-.26f,.66f,1.22f,.26f,.011f);ADD("warmpan",240,0,0,-.68f,-.22f,-.68f,2.78f,.48f,.68f,.014f);
+ ADD("timestower",241,0,0,-1.6f,-.05f,-1.2f,1.6f,15.8f,1.2f,.036f);
  return n;}
