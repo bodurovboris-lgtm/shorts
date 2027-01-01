@@ -19,3 +19,4 @@
 - 2026-12-31 | He Did Everything Wrong and Got Rich 🤯 (Timothy Dexter, 3D film style) | https://www.youtube.com/watch?v=FxjldMkgPXE (scheduled 2026-12-31 19:00 Sofia, uploaded via Windsor)
 - 2026-12-31 | The Ball Drop Exists Because of a BAN 🎆 (Times Square ball, 3D film style) | https://www.youtube.com/watch?v=e9jFBfPhXE4 (uploaded via Zapier, scheduled 2026-12-31 23:00 Sofia via Windsor)
 - 2027-01-01 | He Cooked Breakfast Over Niagara Falls 🍳 (Blondin, 3D film style) | https://www.youtube.com/watch?v=8OXxULNUaqg (scheduled 2027-01-01 19:00 Sofia, uploaded via Windsor)
+- 2027-01-01 | This Lost Dog Walked 2,500 Miles Home 🐕 (Bobbie, 3D film style) | https://www.youtube.com/watch?v=PErit0wU-fw (uploaded via Zapier, scheduled 2027-01-01 23:00 Sofia via Windsor)
