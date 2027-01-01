@@ -74,6 +74,8 @@ static void f_bill(float u,float v,float*p){p[0]=u-.5f;p[1]=(.5f-v)*.5f;p[2]=.06
 static void f_ground(float u,float v,float*p){p[0]=(u-.5f)*80;p[1]=0;p[2]=18-v*100;}
 static void f_wall(float u,float v,float*p){p[0]=(u-.5f)*30;p[1]=(1-v)*18-1;p[2]=0;}
 static void f_sea(float u,float v,float*p){p[0]=(u-.5f)*70;p[1]=0;p[2]=14-v*v*90-v*6;}
+static void f_falls(float u,float v,float*p){float a=(u-.5f)*2.3f;float lip=v<.09f?(.09f-v):0;
+ p[0]=sinf(a)+.006f*sinf(u*210);p[1]=1-v-lip*lip*3.2f;p[2]=-cosf(a)+.13f*sqrtf(v)-lip*1.3f+.022f*sinf(u*47)*sinf(v*7+u*5)+.012f*sinf(u*131+v*3);}
 static void f_flag(float u,float v,float*p){p[0]=u*1.6f;p[1]=.5f-v;p[2]=0;}
 static void f_sail(float u,float v,float*p){float w=1.25f-.25f*(1-v);p[0]=(u-.5f)*2*w*.01f+.26f*sinf(u*3.14159f)*sinf(v*2.9f+.12f);p[1]=-v*2.2f;p[2]=(u-.5f)*2*w;}
 static void f_frond(float u,float v,float*p){ /* u along the leaf, v across */
@@ -91,7 +93,7 @@ static void param_meshes(void){
  grid("quad",32,32,M_TEX,f_quad);grid("scroll",48,32,M_TEX,f_scroll);grid("bill",24,12,M_TEX,f_bill);
  grid("g_cobble",160,200,M_COBBLE,f_ground);grid("g_sand",160,200,M_SAND,f_ground);grid("g_grass",160,200,M_GRASS,f_ground);grid("g_wood",80,100,M_WOOD,f_ground);grid("g_marble",80,100,M_MARBLE,f_ground);
  grid("w_wood",30,20,M_WOOD2,f_wall);grid("w_stone",30,20,M_STONE,f_wall);grid("w_curtain",300,4,M_CURTAIN,f_wall);
- grid("sea",220,170,M_SEA,f_sea);grid("flag",60,36,M_FLAG,f_flag);grid("sail",30,30,M_SAIL,f_sail);
+ grid("sea",220,170,M_SEA,f_sea);grid("falls",420,80,M_FALL,f_falls);grid("flag",60,36,M_FLAG,f_flag);grid("sail",30,30,M_SAIL,f_sail);
  grid("frond",120,6,M_LEAF,f_frond);grid("broad",30,8,M_LEAF2,f_broad);grid("hill_green",80,80,M_LEAF2,f_hill);grid("hill_rock",80,80,M_MOUNT,f_hill);grid("bz_peak",220,150,M_ROCK,f_peak);grid("bz_capm",140,60,M_ROCK,f_cap);
 }
 /* ================= storage ================= */
@@ -252,6 +254,9 @@ static v3 surface(const Inst*I,const Mesh*M,int mat,v3 p,float u,float v,v3 w,v3
        if(big<I->p[1]*1.05f){c=V(tolin(.4f),tolin(.37f),tolin(.34f));c=mul(c,.6f+.6f*vnoise(u*90,v*90,4));}}
      if(I->p[0]>0&&fabsf(u-I->p[0])<.012f)*emis=2.0f;}
    }break;
+ case M_FALL:{float t=E[59];float a1=vnoise(u*150,v*6-t*4.2f,1.5f),a2=vnoise(u*420,v*17-t*9.5f,5.5f),a3=vnoise(u*34,v*3-t*2.2f,9.5f);
+   float k=clampf((a1*.55f+a2*.3f+a3*.5f-.62f)*2.1f+v*v*.75f+(v<.05f?.5f:0),0,1);
+   v3 deep=V(tolin(.06f),tolin(.38f),tolin(.38f)),foam=V(tolin(.9f),tolin(.95f),tolin(.98f));c=add(mul(deep,1-k),mul(foam,k));*emis=.05f+.12f*k;}break;
  case M_FLAG:{if(I->tex>=0)c=sample_tex(I->tex,u,v);}break;
  case M_SAIL:{float s=fmodf(u*6,1.f);c=mul(c,(s<.04f?.72f:1)*(.9f+.2f*vnoise(u*9,v*9,I->p[0])));}break;
  case M_CANVAS:{c=mul(c,.86f+.2f*vnoise(p.x*5,p.y*5,p.z*5)+.08f*vnoise(p.x*40,p.y*40,p.z*40));bumpa=.04f;bumpf=20;}break;

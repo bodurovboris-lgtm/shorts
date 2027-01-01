@@ -21,7 +21,7 @@ static inline float poly(float x,float y,const float*v,int n){float d=(x-v[0])*(
 
 #define MATS X(NONE)X(SKIN)X(EYE)X(HAIR)X(HAT)X(BAND)X(GOLD)X(COAT)X(VEST)X(WHITE)X(LIP)X(MOUTH)X(TEETH)X(TONGUE)X(LAPEL)X(CUFF)X(PANTS)X(BOOT)\
  X(WOOD)X(WOOD2)X(IRON)X(STONE)X(HOUSE)X(HOUSE2)X(HOUSE3)X(WINDOW)X(FRAME)X(ROOF)X(LAMP)X(GLASS)X(COBBLE)X(SAND)X(GRASS)X(LEAF)X(LEAF2)X(TRUNK)X(ROCK)\
- X(CANVAS)X(CLOTH)X(CLOTH2)X(LEATHER)X(ROPE)X(TEX)X(SEA)X(FLAG)X(SAIL)X(FLAME)X(WAX)X(MARBLE)X(CURTAIN)X(PAPER)X(FUR)X(GEM)X(CLOUD)X(MOUNT)X(CONC)X(COPPER)X(REDGLASS)X(WBAND)
+ X(CANVAS)X(CLOTH)X(CLOTH2)X(LEATHER)X(ROPE)X(TEX)X(SEA)X(FLAG)X(SAIL)X(FLAME)X(WAX)X(MARBLE)X(CURTAIN)X(PAPER)X(FUR)X(GEM)X(CLOUD)X(MOUNT)X(CONC)X(COPPER)X(REDGLASS)X(WBAND)X(FALL)
 #define X(n) M_##n,
 enum{MATS NMAT};
 #undef X
@@ -1372,8 +1372,10 @@ static void falem(v3 p,H*h){ /* Samoan open house: stone floor, ring of posts, h
 #include "buzludzha.h"
 #include "chernobyl.h"
 #include "newyear.h"
+#include "niagara.h"
 static H part_map(const Part*q,v3 p){H h={60,0};switch(q->fn){
  case 237:catm(p,&h);break;case 238:ratm(p,&h);break;case 239:mittenm(p,&h);break;case 240:warmpanm(p,&h);break;case 241:timestowerm(p,&h);break;
+ case 242:cliffm(p,&h);break;case 243:steamerm(p,&h);break;case 244:stovem(p,&h);break;case 245:fpanm(p,&h);break;case 246:omelm(p,&h);break;case 247:chefhatm(p,&h);break;case 248:blindm(p,&h);break;case 249:sackm(p,&h);break;case 250:barrowm(p,&h);break;case 251:bootm(p,&h);break;case 252:dbodym(p,&h);break;case 253:dheadm(p,&h);break;case 254:dflegm(p,&h);break;case 255:dhlegm(p,&h);break;case 256:dtailm(p,&h);break;case 257:lizziem(p,&h);break;case 258:gaspumpm(p,&h);break;case 259:doghousem(p,&h);break;case 260:bigkeym(p,&h);break;
  case 0:head(p,&h,q->a,q->b);break;case 1:eyeball(p,&h);break;case 2:lid_up(p,&h,q->a);break;case 3:lid_down(p,&h);break;case 4:brow(p,&h,q->a);break;
  case 5:hair(p,&h,q->a);break;case 6:facial(p,&h,q->a);break;case 7:hat(p,&h,q->a);break;case 8:torso(p,&h,q->a);break;case 9:neck(p,&h);break;
  case 10:legs(p,&h);break;case 11:skirt(p,&h);break;case 12:upper(p,&h);break;case 13:upper_puff(p,&h);break;case 14:fore(p,&h,q->a);break;case 15:hand(p,&h,q->a);break;
@@ -1584,4 +1586,23 @@ static int make_parts(Part*P){int n=0;
  ADD("cat",237,0,0,-.8f,-.08f,-.95f,.92f,2.0f,.9f,.012f);ADD("rat",238,0,0,-.45f,-.05f,-1.4f,.45f,.75f,.8f,.009f);
  ADD("mitten",239,0,0,-.4f,-.05f,-.26f,.66f,1.22f,.26f,.011f);ADD("warmpan",240,0,0,-.68f,-.22f,-.68f,2.78f,.48f,.68f,.014f);
  ADD("timestower",241,0,0,-1.6f,-.05f,-1.2f,1.6f,15.8f,1.2f,.036f);
+ ADD("cliff",242,0,0,-5.300f,-0.100f,-2.200f,5.300f,13.200f,2.200f,0.07f);
+ ADD("steamer",243,0,0,-3.600f,-0.300f,-1.600f,3.600f,3.400f,1.600f,0.028f);
+ ADD("stove",244,0,0,-0.650f,-0.050f,-0.500f,0.650f,1.850f,0.500f,0.012f);
+ ADD("fpan",245,0,0,-0.650f,-0.080f,-0.650f,1.900f,0.340f,0.650f,0.011f);
+ ADD("omel",246,0,0,-0.450f,-0.140f,-0.350f,0.450f,0.160f,0.350f,0.007f);
+ ADD("chefhat",247,0,0,-1.050f,1.400f,-1.050f,1.050f,3.000f,1.000f,0.016f);
+ ADD("blind",248,0,0,-0.900f,0.200f,-1.150f,0.900f,1.050f,0.970f,0.011f);
+ ADD("sack",249,0,0,-1.650f,-4.750f,-1.300f,1.650f,-0.200f,1.300f,0.022f);
+ ADD("barrow",250,0,0,-0.720f,-0.030f,-1.800f,0.720f,1.450f,1.680f,0.016f);
+ ADD("boot",251,0,0,-0.300f,-0.350f,-0.300f,0.300f,0.420f,0.700f,0.011f);
+ ADD("dbody",252,0,0,-0.650f,-0.750f,-1.250f,0.650f,1.050f,1.350f,0.016f);
+ ADD("dhead",253,0,0,-0.520f,-0.300f,-0.450f,0.520f,0.850f,1.050f,0.0095f);
+ ADD("dfleg",254,0,0,-0.250f,-1.360f,-0.250f,0.250f,0.250f,0.270f,0.01f);
+ ADD("dhleg",255,0,0,-0.320f,-1.360f,-0.350f,0.320f,0.320f,0.450f,0.011f);
+ ADD("dtail",256,0,0,-0.350f,-0.650f,-1.200f,0.350f,0.280f,0.250f,0.013f);
+ ADD("lizzie",257,0,0,-2.400f,-0.050f,-1.300f,2.400f,3.450f,1.300f,0.026f);
+ ADD("gaspump",258,0,0,-0.600f,-0.030f,-0.550f,0.750f,4.400f,0.550f,0.017f);
+ ADD("doghouse",259,0,0,-1.650f,-0.030f,-1.250f,1.650f,2.850f,1.450f,0.017f);
+ ADD("bigkey",260,0,0,-1.200f,-0.450f,-0.150f,1.050f,0.450f,0.150f,0.01f);
  return n;}

@@ -13,7 +13,7 @@ sys.dont_write_bytecode=True
 def build():
     """compile the renderer and mesh the models once; redone when parts.h or r3d.c change"""
     os.makedirs(BUILD+'/mesh',exist_ok=True)
-    newest=max(os.path.getmtime(f'{HERE}/{f}') for f in('r3d.c','parts.h','buzludzha.h','chernobyl.h','newyear.h'))
+    newest=max(os.path.getmtime(f'{HERE}/{f}') for f in('r3d.c','parts.h','buzludzha.h','chernobyl.h','newyear.h','niagara.h'))
     exe=BUILD+'/r3d'
     if not os.path.exists(exe) or os.path.getmtime(exe)<newest or not os.path.exists(BUILD+'/mesh/all.bin'):
         subprocess.run(['gcc','-O3','-march=native','-ffast-math','-fopenmp','-o',exe,f'{HERE}/r3d.c','-lm'],check=True)

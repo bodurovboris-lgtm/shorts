@@ -39,6 +39,7 @@ python3 with numpy, Pillow and OpenCV, and the Anton font. No GPU. A 47 s video 
 ## Architecture, mosaics and crowds
 
 - `buzludzha.h`: large-building parts (lathed saucer body, roof wedges and ribs, tower, star, facade stairs), tiny crowd figures, cranes, scaffolds, parachutes. Good starting points for other landmarks.
+- `niagara.h`: waterfall-gorge cliff, paddle steamer, wood stove, frying pan and omelette, chef hat, sack, wheelbarrow, a collie dog in parts (body, head, legs, tail), 1920s touring car, petrol pump, doghouse, giant key. The horseshoe falls are the `falls` grid in r3d.c (material FALL).
 - Materials `CONC`, `COPPER` (patina via `prm[1]`), `REDGLASS` (glow via `prm[3]`), `WBAND` (lit windows); `prm[2]` puts snow on up-facing surfaces.
 - Textured quads (`TEX`): `prm[3]` reveals the picture tile by tile, `prm[1]` decays it, `prm[0]` wipes it back to restored.
 - Grids `bz_peak` / `bz_capm`: flat-topped summit and the cap that gets blasted off.
