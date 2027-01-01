@@ -49,3 +49,9 @@ python3 with numpy, Pillow and OpenCV, and the Anton font. No GPU. A 47 s video 
 entries, kind being `smoke`, `fire`, `glow` or `fog`; `env['godrays']=(position, strength)` adds light shafts.
 A story may set `"score":"custom"` in storyboard.json to write all its music in `sound(A)`, and `"duck_sfx"`
 (0 to 1) to hold the effects back under the voice.
+
+Notes from runs:
+- A full render takes 30-60 minutes. Start it detached (`nohup setsid python3 film.py <story> video > render.log 2>&1 &`) and wait for it in the same turn.
+- Check the size of video.mp4 before committing: some sandboxes override the x264 settings and a 55 s video can pass 100 MB.
+  Re-encode with `ffmpeg -i video.mp4 -c:v libx264 -preset slow -b:v 9500k -maxrate 13M -bufsize 19M -c:a copy -movflags +faststart out.mp4`.
+- For mountains seen from the ground use the `peak` mesh. `bz_peak` is a very wide plateau summit meant to be seen from above.
