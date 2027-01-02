@@ -63,6 +63,10 @@ Chosen 2027-01-02: many of Segment Zero's top videos went out 12:45-15:00 Sofia;
 3. Zapier YouTube upload_video: privacy_status private, category_id 27, made_for_kids false, default_language en, default_audio_language en, video and
    thumbnail = https://raw.githubusercontent.com/bodurovboris-lgtm/shorts/main/videos/<file>. Check that channel_title is Barely Believable.
    Do not pass publish_at there.
+3b. ALWAYS set a custom thumbnail (user's order, 2027-01-02): Zapier youtube_update_video_thumbnail with the video id and the raw URL of videos/<date>-N-thumb.jpg,
+   then read videos.list snippet: "shortsAspectRatio" must be in thumbnails. How to make it: render one NEW still for it at 1080x1920 (`film.py still 1080 k:u` with a
+   temporary shots.py, see thumb_t.py), the key object huge, bright and sharp, the disaster behind it; then `python3 thumb_txt.py pv_kk.jpg out.jpg ONE KEY`
+   (2-3 words, white + yellow, at the top). Under 2 MB. Look at it also at phone size. Examples: videos/2027-01-02-1-thumb2.jpg, videos/2027-01-02-2-thumb.jpg.
 4. Schedule: Zapier youtube_make_api_mutating_request, PUT https://www.googleapis.com/youtube/v3/videos?part=status, body
    {"id":ID,"status":{"privacyStatus":"private","publishAt":"<UTC time>","selfDeclaredMadeForKids":false,"embeddable":true,"license":"youtube","publicStatsViewable":true}}
    Read the answer: publishAt must be there. (Windsor youtube_update_video_details is the fallback.)
