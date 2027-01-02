@@ -1,5 +1,7 @@
 # Daily Shorts
 
+**SINCE 2027-01-02 THIS FILE IS HISTORY: make and publish every video by cinema/README.md.** The old styles below are stopped (user's choice); only its safety rules for stories still apply, except that historical war engineering is allowed, without gore.
+
 **Standard style since 2026-12-26 (user's choice): the 3D film style. Make every video with `factory3d/` - read
 factory3d/README.md and follow it.** `factory/` (2D drawn) is the fallback if factory3d cannot run; say so if you use it.
 The "Make one video" and "Scene types" sections below belong to the oldest engine. "Daily procedure" still applies.

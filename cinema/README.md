@@ -1,0 +1,58 @@
+# Cinema engine: the ONLY style for the channel since 2027-01-02 (user's choice)
+
+Reference video: videos/2027-01-02-1.mp4 (Chernobyl, 60 s). The user said "super": keep that quality and build on it.
+Niche: **"The Hidden Reason"** - TRUE stories about machines, disasters and war engineering where one small detail
+decided everything. Every video in this niche, every story different (YouTube does not pay for template videos).
+
+## Start
+    bash cinema/setup.sh      # restores /home/claude/cz (film) and /home/claude/hum (people), compiles, 1 minute
+Then work in /home/claude/cz. What is there is the whole Chernobyl film as a worked example. Read, in this order:
+shots.py (20 scenes), sets.py (sets and props), perf.py (acting, walking), film.py (captions, tags, post), snd.py, voice.py.
+- geom.py: Mesh tools (box, tube, lathe, quad, inst, push), M_() materials, fnt(). Units: 1 = 10 cm. y up.
+- actor.py / cast2.py: people. Add a person = one SPEC entry (age, weight, hair, glasses, clothes). 20 s to build, cached.
+- Renderer: rt.cpp + *.inc (ray tracer, soft shadows, smoke/fire puffs PF(), streaks, DOF, motion blur).
+- For a new film: rewrite shots.py (first line must stay `CUT=[...]`, in seconds, starting 0 and ending at the length),
+  RAW/SRC in voice.py, KEYW and TAGS in film.py, CUT and the sound cues in snd.py. Search all files for 60 and 1800:
+  the example is exactly 60 s. Keep old sets when they fit, build new ones.
+
+## Make a film (order matters)
+1. Story: take the top unused line of cinema/topics.md (or a better one). Verify every fact and number in at least two
+   reliable sources. Write 125-150 words of narration, **60-75 s** (top videos of the model channel Segment Zero are
+   mostly 51-72 s). Seconds 0-3: the most striking moment, already moving, with the question "why". The answer comes
+   late. New reveal every 6-8 s. Last line flows into the first. Plain English, short sentences.
+2. Voice: Speko audio_synthesize, provider inworld, model inworld-tts-2, voice "Dennis", English. Then audio_transcribe the file
+   (ask for word times) and put words and times in voice.py RAW as "word start-end". Run it: writes vo.raw and words.json.
+   Set the length in voice.py (59.35 in the example) to the new length; never speed speech more than 1.12.
+3. Shots: 16-22 scenes of 1.5-5 s, no repeated framing. At least 4 scene types: wide set, machine close-up, person, cutaway
+   that shows HOW the hidden detail worked, action. Prefer machines and places (the engine is best there); people need most checking.
+4. `python3 film.py still 540 k:.1,.5,.9` -> pv_kk.jpg (each scene in its own call, `sh pv.sh 3:.5 4:.5`), `python3 m.py out.jpg 3,4` joins
+   them. Look at EVERY scene at 3 moments, and `python3 film.py crop k u x y w h` at hands and faces. Fix before the full render.
+5. Render: about 5 s a frame (70 s film = 3 h). Run `python3 job.py` with a 600000 ms timeout, in the foreground,
+   again and again until "left 0". It resumes. Never run two renders at once (2 cores, 8 GB). Don't use long background jobs (2 h limit).
+   `python3 ck.py c.jpg <scene> 8` shows a finished scene. To redo a scene move seg/KK.mp4 and chk/KK_*.mp4 away.
+6. `python3 snd.py` -> mix.wav (-14 LUFS), then `bash finish.sh /home/claude/out.mp4`. Must be under 95 MB.
+
+## Quality gate: all must be true, otherwise do NOT publish (do not schedule it, and tell the user)
+- Hands touch what they hold or press; nothing sinks into or floats over something; feet do not slide.
+- No body shape showing through clothes, no holes or stains on clothes, hair not through hats, eyes looking the same way.
+- Expressions fit the story (nobody smiles in a disaster: add mouth-depression).
+- No text on top of faces; name tags readable; captions in sync; clocks that show seconds must run.
+- No black or frozen frames, no jump inside a scene, exact length, voice clear over music.
+- Real people long dead: general traits only, "Dramatized reconstruction" label in the first 2 s. No gore, no Nazi symbols.
+- Never claim a disputed fact as certain.
+
+## Publishing (two a day: 14:00 and 23:00 Europe/Sofia = 7:00 and 16:00 New York)
+Chosen 2027-01-02: many of Segment Zero's top videos went out 12:45-15:00 Sofia; our own 23:00 slot did better than 19:00.
+1. Check videos/queue.json and published.md: one video per slot and date, never repeat a story.
+2. Copy to videos/<date>-1.mp4 (14:00) or -2.mp4 (23:00), plus .jpg (strong frame, 1080x1920). Add the queue entry. Commit, pull --rebase, push.
+3. Zapier YouTube upload_video: privacy_status private, category_id 27, made_for_kids false, default_language en, default_audio_language en, video and
+   thumbnail = https://raw.githubusercontent.com/bodurovboris-lgtm/shorts/main/videos/<file>. Check that channel_title is Barely Believable.
+   Do not pass publish_at there.
+4. Schedule: Zapier youtube_make_api_mutating_request, PUT https://www.googleapis.com/youtube/v3/videos?part=status, body
+   {"id":ID,"status":{"privacyStatus":"private","publishAt":"<UTC time>","selfDeclaredMadeForKids":false,"embeddable":true,"license":"youtube","publicStatsViewable":true}}
+   Read the answer: publishAt must be there. (Windsor youtube_update_video_details is the fallback.)
+5. Title under 60 characters, usually "Why ...". Description: 2 sentences, sources, "Dramatized 3D reconstruction. AI voice.", 3-5 hashtags with #Shorts.
+6. Set "uploaded" in queue.json, add the line to published.md, mark the topic in topics.md, commit, push.
+7. If the slot time has passed, do not publish late: leave it private and tell the user.
+
+Keep improving the engine: new sets and props that will be useful again go back into cinema/src, with one line here.
