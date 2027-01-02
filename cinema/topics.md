@@ -2,6 +2,7 @@
 Claim a topic before you start: mark it [~] date slot, commit and push, so that the other daily run does not take it.
 - [x] 2027-01-02 Why Chernobyl's OFF switch blew it up
 - [x] 2027-01-02 23:00 (published from the user's chat; the scheduled 23:00 run of 2027-01-02 must stop, its slot is used) Why Titanic's lookouts had no binoculars (the locker key that left the ship)
+- [~] 2027-01-03 23:00 (being made in the user's chat since 2027-01-02 17:49; the scheduled 07:43 run of 2027-01-03 must stop) Why a lake vanished (Lake Peigneur, 1980)
 User decision 2027-01-02: continue with famous TRAGEDIES like Chernobyl and Titanic. Take from this block first, in order.
 - [x] 2027-01-02 extra (made in the user's chat; the 2027-01-03 14:00 slot is free) Why the Hindenburg burned in 34 seconds
 - [ ] Why Challenger broke apart (the cold O-ring, 1986)
