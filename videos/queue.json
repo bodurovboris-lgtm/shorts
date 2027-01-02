@@ -233,7 +233,7 @@
   {
     "date": "2027-01-02",
     "slot": "14:00",
-    "video": "videos/2027-01-02-1.mp4",
+    "video": "videos/2027-01-02-1b.mp4",
     "thumbnail": "videos/2027-01-02-1.jpg",
     "title": "Why Chernobyl's OFF Switch Blew It Up ☢️",
     "description": "At 1:23 AM, they pressed the button meant to stop the reactor. Seconds later, it exploded.\n\nDramatized 3D reconstruction. AI voice.\n\n#Shorts #Chernobyl #History",
@@ -245,6 +245,14 @@
       "Pripyat",
       "Shorts"
     ],
-    "uploaded": "https://www.youtube.com/watch?v=gGwQLdrEO5E"
+    "uploaded": null,
+    "note": "being re-uploaded with the new sound from the user chat; other runs leave it alone"
+  },
+  {
+    "date": "2027-01-02",
+    "slot": "23:00",
+    "title": "(Titanic locker key)",
+    "uploaded": null,
+    "note": "SLOT TAKEN: the user asked in chat on 2027-01-02 07:41 for this second video of the day to be made there and published at once. The scheduled 23:00 run of 2027-01-02 has nothing to do today: stop and tell the user so."
   }
 ]
