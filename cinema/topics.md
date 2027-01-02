@@ -2,9 +2,21 @@
 Claim a topic before you start: mark it [~] date slot, commit and push, so that the other daily run does not take it.
 - [x] 2027-01-02 Why Chernobyl's OFF switch blew it up
 - [x] 2027-01-02 23:00 (published from the user's chat; the scheduled 23:00 run of 2027-01-02 must stop, its slot is used) Why Titanic's lookouts had no binoculars (the locker key that left the ship)
+User decision 2027-01-02: continue with famous TRAGEDIES like Chernobyl and Titanic. Take from this block first, in order.
+- [ ] Why the Hindenburg burned in about half a minute (1937)
+- [ ] Why Challenger broke apart (the cold O-ring, 1986)
+- [ ] Why two jumbo jets collided on the ground (Tenerife 1977, a misunderstood radio message)
+- [ ] Why a strip of metal brought down Concorde (Paris, 2000)
+- [ ] Why the ferry Estonia sank in under an hour (the bow door, 1994)
+- [ ] Why a ship erased half a city (Halifax explosion, 1917)
+- [ ] Why Bhopal's safety systems did not stop the gas (1984)
+- [ ] Why a piece of foam doomed Columbia (2003)
+- [ ] Why the Hyatt Regency walkways fell (one changed rod, Kansas City 1981)
+- [ ] Why plane windows are round (the Comet disasters, 1954)
+- [ ] Why the Tay Bridge fell with a train on it (1879)
+- [ ] Why a tank of syrup flooded Boston (1919)
+Lighter topics, only after the block above:
 - [ ] Why Spitfire engines died in a dive (and the tiny ring that fixed it)
-- [ ] Why the Hindenburg burned in about half a minute
-- [ ] Why plane windows are round (the Comet disasters)
 - [ ] Why the Tacoma Narrows bridge tore itself apart
 - [ ] Why this army of tanks was full of air (Ghost Army, 1944)
 - [ ] Why Concorde's nose bent down
@@ -12,9 +24,6 @@ Claim a topic before you start: mark it [~] date slot, commit and push, so that 
 - [ ] Why warships were painted like zebras (dazzle)
 - [ ] Why a passenger jet ran out of fuel in mid-air (Gimli Glider, a units mistake)
 - [ ] Why a bomb had to bounce (Dambusters)
-- [ ] Why a tank of syrup flooded Boston (1919)
-- [ ] Why Challenger broke apart (the cold O-ring)
 - [ ] Why old trains carried a giant plow in front
 - [ ] Why NASA lost a Mars probe to a units mistake
 - [ ] Why submarines had a deck gun
-- [ ] Why the Tay Bridge fell with a train on it (1879)
