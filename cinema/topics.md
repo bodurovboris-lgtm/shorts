@@ -3,7 +3,7 @@ Claim a topic before you start: mark it [~] date slot, commit and push, so that 
 - [x] 2027-01-02 Why Chernobyl's OFF switch blew it up
 - [x] 2027-01-02 23:00 (published from the user's chat; the scheduled 23:00 run of 2027-01-02 must stop, its slot is used) Why Titanic's lookouts had no binoculars (the locker key that left the ship)
 User decision 2027-01-02: continue with famous TRAGEDIES like Chernobyl and Titanic. Take from this block first, in order.
-- [ ] Why the Hindenburg burned in about half a minute (1937)
+- [~] 2027-01-03 14:00 (being made in the user's chat since 2027-01-02 12:27; the scheduled run of 2027-01-02 20:37 must stop, its slot is taken) Why the Hindenburg burned in about half a minute (1937)
 - [ ] Why Challenger broke apart (the cold O-ring, 1986)
 - [ ] Why two jumbo jets collided on the ground (Tenerife 1977, a misunderstood radio message)
 - [ ] Why a strip of metal brought down Concorde (Paris, 2000)
