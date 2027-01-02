@@ -100,6 +100,17 @@ def crowd(t,d,g):
     loop(t,d,s*.5,g,.4,.5,0,.6)
 def click(t,g=.3,f=2400):x=T(.06);put(F,t,(flt(nz(.06),900,8000)+.6*np.sin(2*np.pi*f*x))*np.exp(-x*110),g,r.uniform(-.2,.2),.25)
 def cut(t,g=.16):whoosh(t-.14,.34,g,250,2600)
+# --- the orchestra (score.py) replaces the synth chords, pulses and plucks
+def chord(*a,**k):pass
+def pluck(*a,**k):pass
+def pulse(*a,**k):pass
+def sub(t,f0=62,f1=27,d=1.9,g=.9):   # falling sub drop, felt more than heard
+    x=T(d);f=f1+(f0-f1)*np.exp(-x*3.2);p=2*np.pi*np.cumsum(f)/SR;put(F,t,(np.sin(p)+.28*np.sin(2*p)+.10*np.sin(3*p))*np.exp(-x*1.5)*np.minimum(1,x/.004),g,0,.1)
+def heart(t,g=.5):
+    for u,q in((0,1),(.20,.7)):x=T(.32);put(F,t+u,(np.sin(2*np.pi*(46+30*np.exp(-x*30))*x)+.35*flt(nz(.32),hi=220)*2)*np.exp(-x*13),g*q,0,.12)
+def tinnitus(t,d,g=.05):x=T(d);put(F,t,(np.sin(2*np.pi*3350*x)+.5*np.sin(2*np.pi*3361*x))*np.minimum(1,x/.03)*np.exp(-x*2.2/d),g,0,.2)
+def suck(t,d=.5,g=.5):x=T(d)/d;put(F,t,flt(nz(d),300,7000)*x**4,g,0,.2)   # air pulled in before a blast
+def groan(t,d,g=.3,f=70):x=T(d);put(F,t,flt(np.sign(np.sin(2*np.pi*np.cumsum(f*(1+.25*np.sin(2*np.pi*.9*x)+.1*np.sin(2*np.pi*3.7*x)))/SR)),60,600)*env(d,.3,.5),g,r.uniform(-.4,.4),.8)
 # 0 the button
 room(0,2.4,.05);klax(0,2.3,.07);drone(0,2.4,29,.16);riser(.0,.8,.25,300,4000);breath(.15,.7,.12)
 hit(.02,.35,44)
@@ -149,11 +160,37 @@ for u,n in((50.3,69),(51.5,67),(52.7,64),(53.9,65),(55.1,64),(56.2,60)):pluck(u,
 loop(56.87,3.2,flt(nz(3.2),150,800)*(1+.5*np.sin(2*np.pi*.4*T(3.2))),.11,.4,.5,0,.5);drone(56.87,3.1,28,.13);chord(56.9,3.1,[40,47,52,55],.055,.7);bell(57.0,.06,hz(64),3.)
 for u in(57.5,58.5,59.3):x=T(.7);put(F,u,np.sin(2*np.pi*np.cumsum(640+150*np.sin(2*np.pi*1.6*x)+40*np.sin(2*np.pi*23*x))/SR)*env(.7,.15,.3),.018,-.3,.9)
 
+# --- extra weight for the drama
+for u in(.05,.52,1.10,1.62):heart(u,.45)
+sub(.82,70,30,1.2,.55);suck(2.62,.46,.55);sub(3.08,75,24,2.0,1.2);tinnitus(3.35,.9,.025)
+for u in(19.08,20.42):sub(u,66,30,1.4,.55)
+for u in np.arange(23.0,26.4,.62):heart(u,.38)
+suck(26.95,.32,.4);sub(27.27,80,26,1.5,1.0);tinnitus(27.32,1.25,.035)
+for u in(27.55,28.05):heart(u,.5)
+sub(28.62,60,24,2.4,.8);groan(29.3,2.0,.22,58);groan(31.4,2.6,.30,70)
+suck(33.95,.42,.7);sub(34.58,90,22,2.4,1.35);groan(34.7,1.2,.3,90);sub(35.70,70,24,1.6,.9)
+sub(37.15,64,30,1.3,.6);sub(39.06,58,28,1.4,.5);sub(45.95,58,28,1.5,.5);sub(48.75,62,28,1.4,.6);sub(56.87,52,26,2.4,.7)
+
 y=np.fromfile('vo.raw',np.float32).astype(float);y=flt(y,75);y=y/np.sqrt(np.mean(y[np.abs(y)>.02]**2))*.15;y=np.tanh(y*1.5)/1.5;j=int(.12*SR);VO[j:j+len(y)]+=y[:N-j]
 ir=np.stack([flt(nz(2.4),200,6000)*np.exp(-T(2.4)*2.7) for _ in(0,1)]);ir/=np.sqrt((ir**2).sum(1,keepdims=True));rv=np.stack([fftconvolve(WET[c],ir[c])[:N] for c in(0,1)])
 vr=np.stack([fftconvolve(VO,ir[c])[:N] for c in(0,1)])*.03
-w=int(.12*SR);e=np.convolve(np.abs(VO),np.ones(w)/w,'same');dk=1-.55*np.clip(e*14,0,1);dk=np.convolve(dk,np.ones(w)/w,'same')
-bg=(M+F*.62+rv*.55)*.40*dk
-out=(bg+VO*1.3+vr)[:,:int(END*SR)];f=int(.02*SR);out[:,:f]*=np.linspace(0,1,f);f=int(.35*SR);out[:,-f:]*=np.linspace(1,0,f);out=np.tanh(out*1.05)
-v=VO!=0;print('vo rms',np.sqrt(np.mean(VO[v]**2)),'bg rms',np.sqrt(np.mean(bg**2)));out/=np.abs(out).max()/.95
-np.clip(out.T*32767,-32767,32767).astype(np.int16).tofile('mix.raw');subprocess.run('ffmpeg -v error -y -f s16le -ar 48000 -ac 2 -i mix.raw -af loudnorm=I=-14:TP=-1.3:LRA=9 -ar 48000 mix.wav',shell=True,check=True)
+import score
+MG=.80
+mu=score.score(END+1)[:,:N];hp=np.stack([flt(mu[c],lo=32) for c in(0,1)]);hall=np.stack([fftconvolve(hp[c],ir[c])[:N] for c in(0,1)]);mu=hp+hall*.050
+t_=np.arange(N)/SR
+def hole(a,b,lv,at=.02,re=.05):return 1-(1-lv)*np.clip((t_-a)/at,0,1)*np.clip((b-t_)/re,0,1)*((t_>=a)&(t_<=b))
+cutm=hole(34.36,34.58,.0,.03,.004)*hole(27.62,28.60,.35,.25,.01)     # the music stops dead before the blast
+w=int(.05*SR);e=np.convolve(np.abs(VO),np.ones(w)/w,'same');e=np.clip(e*16,0,1);rel=int(.16*SR);e=np.convolve(e,np.ones(rel)/rel,'same')
+dm=1-.50*e;df=1-.48*e
+MUS=mu*dm*cutm*MG;FX=(M*.5+F*.62+rv*.55)*.52*df*hole(34.37,34.56,.12,.03,.004)
+out=(MUS+FX+VO*1.3+vr)[:,:int(END*SR)];f=int(.01*SR);out[:,:f]*=np.linspace(0,1,f);f=int(.30*SR);out[:,-f:]*=np.linspace(1,0,f)
+v=VO!=0;q=lambda z:round(20*np.log10(np.sqrt((z**2).mean())+1e-9),1)
+sp=e[:out.shape[1]]>.6;print('dB under speech: voice',q((VO*1.3)[:len(sp)][sp]),'music',q(MUS[:,:len(sp)][:,sp]),'fx',q(FX[:,:len(sp)][:,sp]),'| gaps: music',q(MUS[:,:len(sp)][:,~sp]),'fx',q(FX[:,:len(sp)][:,~sp]))
+# loudness by ONE gain and a limiter (loudnorm would flatten the drama)
+out.T.astype(np.float32).tofile('mix.raw');IN='-f f32le -ar 48000 -ac 2 -i mix.raw'
+def lufs(f_):
+    z=subprocess.run(f'ffmpeg -hide_banner {IN} -af {f_}ebur128=peak=true -f null -',shell=True,capture_output=True,text=True).stderr;z=z[z.rindex('Summary'):];g=lambda k:float(z.split(k)[1].split()[0]);return g('I:'),g('LRA:'),g('Peak:')
+gn=-14-lufs('')[0]
+for _ in range(4):
+    ch=f'volume={gn:.2f}dB,aresample=192000,alimiter=limit=0.84:attack=3:release=70:level=false,aresample=48000,';L_=lufs(ch);gn+=-14-L_[0]
+print('final I/LRA/peak',L_);subprocess.run(f'ffmpeg -v error -y {IN} -af {ch[:-1]} -c:a pcm_s16le mix.wav',shell=True,check=True)

@@ -30,13 +30,28 @@ shots.py (20 scenes), sets.py (sets and props), perf.py (acting, walking), film.
 5. Render: about 5 s a frame (70 s film = 3 h). Run `python3 job.py` with a 600000 ms timeout, in the foreground,
    again and again until "left 0". It resumes. Never run two renders at once (2 cores, 8 GB). Don't use long background jobs (2 h limit).
    `python3 ck.py c.jpg <scene> 8` shows a finished scene. To redo a scene move seg/KK.mp4 and chk/KK_*.mp4 away.
-6. `python3 snd.py` -> mix.wav (-14 LUFS), then `bash finish.sh /home/claude/out.mp4`. Must be under 95 MB.
+6. Write the music in score.py and the sound cues in snd.py (see "Sound"). `python3 snd.py` -> mix.wav (-14 LUFS), then `bash finish.sh /home/claude/out.mp4`. Must be under 95 MB.
+
+## Sound (user's order of 2027-01-02: dramatic music and sounds that hit the viewer, as strong as possible)
+Chernobyl itself was published with the older, quieter sound; score.py and snd.py now hold the new, stronger version of it as the example.
+- orch.py plays a real orchestra (strings, tremolo, low brass, horns, choir, timpani, taiko, piano). score.py = music written TO THE PICTURE:
+  write a new score for every film (other key, tempo and motif, so that films don't sound alike). Every cut, reveal and name has a musical reason.
+- Shape: hook with a rising cluster and heartbeat -> big hit in the first 3-4 s -> quiet ticking ostinato that gains a layer every scene -> faster and
+  louder to the key moment -> the music STOPS DEAD for 0.2-1 s -> the biggest hit -> full orchestra with choir -> calm, sad piano or strings
+  for the human cost -> last chord that leads back into the opening.
+- Every visible action has its own sound in snd.py (footsteps, switches, metal, water, fire, engines, crowd, wind) plus a room tone in every scene.
+  Drama tools: sub (falling sub drop), heart (heartbeat), suck (air pulled in before a blast), tinnitus (ringing after it), groan (metal under stress),
+  boom, blast, debris, riser, hole() for the silence. Use them only where the story earns it; silence makes the hit bigger.
+- The voice stays clear: snd.py prints the levels. Under speech music and effects each stay about 9-12 dB below the voice, in the gaps they rise.
+  Do not use loudnorm (it flattens the drama). Check the waveform picture: the loud and quiet parts must be visible.
+- Only music made here. Never use recordings or melodies of existing works.
 
 ## Quality gate: all must be true, otherwise do NOT publish (do not schedule it, and tell the user)
 - Hands touch what they hold or press; nothing sinks into or floats over something; feet do not slide.
 - No body shape showing through clothes, no holes or stains on clothes, hair not through hats, eyes looking the same way.
 - Expressions fit the story (nobody smiles in a disaster: add mouth-depression).
 - No text on top of faces; name tags readable; captions in sync; clocks that show seconds must run.
+- Sound: new score for this film, a hit on the key moment, a silence before it, every visible action heard, every word understandable.
 - No black or frozen frames, no jump inside a scene, exact length, voice clear over music.
 - Real people long dead: general traits only, "Dramatized reconstruction" label in the first 2 s. No gore, no Nazi symbols.
 - Never claim a disputed fact as certain.
