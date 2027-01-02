@@ -138,7 +138,9 @@ class Ignite(Air):
         fl=np.exp(-max(0,u)*3.2)*(u>0);L=[L_fl(O+np.array([0,120+260*min(1,max(0,u)),0]),150+150*min(1,max(0,u)),FC*(75*fl+26*E(u/.3)))]
         h=np.random.default_rng(7);S=[]
         for i in range(20):
-            x,z=h.uniform(-420,40),h.uniform(1750,2330);r=t-h.uniform(.75,1.15);S.append(runner(i,max(0,r),x,z,h.uniform(-.5,.2),h.uniform(44,58)) if r>0 else dict(p=(x,0,z),yaw=np.pi+h.uniform(-.3,.3),mode='look',lean=-.12,nod=-.4))
+            x,z=h.uniform(-420,40),h.uniform(1750,2330);r=t-h.uniform(.55,1.15);yw=h.uniform(-.5,.2);v=h.uniform(44,58);y0=np.pi+h.uniform(-.3,.3);tu=E(r/.28)   # look, turn round, run
+            if r<.28:S.append(dict(p=(x,0,z),yaw=y0+(yw-(y0-2*np.pi*(y0-yw>np.pi))-2*np.pi*0 if False else (yw-y0))*tu,mode='look',lean=-.12+.30*tu,nod=-.4*(1-tu)))
+            else:S.append(runner(i,r-.28,x,z,yw,v))
         s.people(S);s.dusk(L+firelight(T,M,s.b,.8),sun=.22,env=1.0-.25*E(u/.5),fogc=(.045,.036,.034));s.flash=.5*np.exp(-max(0,t)*7)+.16*fl;k=E5(t/2.4);return cam(np.array([-430+40*k,21,2660+30*k])+shake(t,2.6*fl+.5*(u>0),11),(-30,560+110*k,900),54.,.02*k)
 # ================================================================ 17 thirty-four seconds
 class Race(Air):

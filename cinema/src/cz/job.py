@@ -3,9 +3,9 @@
 import os,sys,time,subprocess
 T0=time.time();os.chdir('/home/claude/cz');LIM=float(sys.argv[1]) if len(sys.argv)>1 else 585;CUT=eval(open('shots.py').readline().split('=',1)[1]);n=len(CUT)-1;N=[round(CUT[i+1]*30)-round(CUT[i]*30) for i in range(n)]
 ORDER=list(map(int,sys.argv[2:])) or list(range(n))
-PPL={1,2,3,4,5,10,11,12,18,19,20}
+PPL={3,8,18,19,20}
 def parts(m,q=0):
-    k=max(1,-(-m//(50 if q in PPL|{6,7,8,0} else 95)));e=[round(m*i/k) for i in range(k+1)];return list(zip(e[:-1],e[1:]))
+    k=max(1,-(-m//(50 if q in PPL|{1,14,16,17} else 95)));e=[round(m*i/k) for i in range(k+1)];return list(zip(e[:-1],e[1:]))
 os.makedirs('chk',exist_ok=True);os.makedirs('seg',exist_ok=True)
 todo=[(k,a,b) for k in ORDER if not os.path.exists(f'seg/{k:02d}.mp4') for a,b in parts(N[k],k) if not os.path.exists(f'chk/{k:02d}_{a:03d}.mp4')]
 print('left',sum(b-a for _,a,b in todo));sp=7.5

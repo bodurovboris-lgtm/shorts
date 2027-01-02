@@ -32,7 +32,7 @@ def grade(s,im,n,cap=None):
     im=im+np.random.default_rng(n).normal(0,.0075,(H_,W_,1)).astype(f32);return (np.clip(im,0,1)*255+.5).astype(np.uint8)
 exec(open('/home/claude/cz/shots.py').read())
 # ---- captions (established style: heavy condensed caps, key words in yellow)
-KEYW=set('key doomed Titanic. 1912. Blair off hurry. pocket: nest locker. binoculars. none. moon. wind. glass, ice. 22 knots. 11:40 P.M. Fleet blacker night. Three bells. Iceberg, ahead! turn. minute. enough. tears gone. 1,500 die. sooner Enough argue. survived. 2007, 90,000 pounds.'.split())
+KEYW=set('rope. biggest fire. 1937. Hindenburg 97 helium, burn. America hydrogen. storms hours. electricity. 7:21 P.M. ropes. wet wire. theory? metal frame. skin charged. tail, leaking. spark. Fire 34 seconds. jump 14-year-old soaked alive. 36 die. 62 survive. over. rain,'.split())
 def chunks():
     o=[];cur=[]
     for i,(w,a,b) in enumerate(WD):
@@ -65,7 +65,7 @@ def caption(im,T):
             d.text((cx,y),ws[j],(*col,al),font=fo(round(sz*k)),anchor='mm',stroke_width=7,stroke_fill=(8,8,10,al));sd.text((cx/2,y/2+3),ws[j],int(200*al/255),font=fo(sz//2),anchor='mm',stroke_width=7,stroke_fill=int(170*al/255));x+=wd[j]+sp
     h=cv2.resize(cv2.GaussianBlur(np.asarray(sh),(0,0),9),(W,H)).astype(np.float32)/255;im=im*(1-.45*h)[...,None];o=np.asarray(ov,np.float32)/255;a=o[...,3:];return im*(1-a)+o[...,:3]*a
 import math
-TAGS=[(3.0,5.45,'SOUTHAMPTON','9 April 1912'),(5.75,7.75,'DAVID BLAIR','Second officer'),(15.7,18.7,'14 APRIL 1912','North Atlantic'),(26.75,28.8,'FREDERICK FLEET','Lookout, age 24'),(48.4,52.9,'THE INQUIRY','What the lookout told them'),(60.7,62.6,'SOLD: \u00a390,000','At auction, 2007')]
+TAGS=[(5.5,8.9,'THE HINDENBURG','Frankfurt to New Jersey'),(18.2,20.7,'NEW JERSEY','Thunderstorms over the field'),(23.2,26.2,'LAKEHURST','The ground crew is waiting'),(31.6,34.3,'LEADING THEORY','The exact cause was never proven'),(48.5,50.6,'WERNER FRANZ','Cabin boy, age 14'),(57.2,59.3,'THE MORNING AFTER','Lakehurst, 7 May 1937')]
 def tag(im,T):
     for a,b,big,sm in TAGS:
         if a<=T<b:

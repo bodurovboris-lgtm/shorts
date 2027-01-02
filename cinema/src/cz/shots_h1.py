@@ -26,6 +26,9 @@ class Air(Shot):
         s.I=getattr(s,'I',{});s.cast=list(s.I.values());cp={n:offcap() for n in caps.split()};X=list(extra);RO=getattr(s,'ropemats',lambda:None);RO();upmats()
         s.obj=[m.up() for m in O];s.caps={n:m.up() for n,m in cp.items()};s.obj+=list(s.caps.values());s.xt=[e.up() for e in X];s.obj+=s.xt
         s.go,s.fo,s.ffo,s.ko=[m.up() if m is not None else None for m in(G,F,FF,K)];s.ho=s.H.up(base=silver(wet)) if s.H else None;s.static=list(s.obj)
+        s.garr=None
+        if s.b is not None and G is not None:
+            X,N,A,F,Mi=G.arr;c=X[F].mean(1);u=np.clip((c[:,2]+ZL/2)/ZL,.002,.985);r=np.hypot(c[:,0],c[:,1]);tg=s.b.at(u,np.arctan2(c[:,0],c[:,1]))+.02;tg=np.where(r>zr(u)+7,1e9,tg);s.garr=(X,N,A,F,Mi,tg)
         for o in(s.go,s.fo,s.ffo,s.ko,s.ho):
             if o is not None:s.put(o,np.eye(4))
     def put(s,o,M):Rt.xform(o,P(xfm(M)),P(xfm(s.pv.get(o,M))));s.pv[o]=np.array(M)
@@ -38,7 +41,12 @@ class Air(Shot):
         if s.ho is not None and skin:
             if s.b is not None and tb is not None:k,m=s.b.skin(tb,s.wet);s.H.up(k,m)
             s.put(s.ho,M);o.append(s.ho)
-        if s.go is not None and not(gearoff and tb is not None and tb>gearoff):s.put(s.go,M);o.append(s.go)
+        if s.go is not None and not(gearoff and tb is not None and tb>gearoff):
+            if s.b is not None and tb is not None and tb>0 and getattr(s,'garr',None) is not None:   # name, windows and seams burn with the skin under them; engines and car stay
+                X,N,A,F,Mi,tg=s.garr;k=tb<tg
+                if not k.any():k[:1]=True
+                Rt.mesh(s.go,P(C(X)),P(C(N)),P(C(A)),len(X),P(C(F[k],np.int32)),P(C(Mi[k],np.uint8)),int(k.sum()),BASE,None)
+            s.put(s.go,M);o.append(s.go)
         fb=s.b is not None and tb is not None and tb>float(s.b.at(.90,0.))+.5
         q=s.ffo if fb else s.fo
         if q is not None:s.put(q,M);o.append(q)
