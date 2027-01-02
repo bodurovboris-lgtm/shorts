@@ -83,3 +83,7 @@ Keep improving the engine: new sets and props that will be useful again go back 
 
 ## Brand
 New channel name chosen by the user: **Ruinspark** (tagline: One small detail. One huge disaster.). Cover and profile picture in brand/, made by src/cz/brand.py and brand_txt.py.
+
+## Third example: Hindenburg (2027-01-02)
+- `zep.py` = airship with a skin that burns away cell by cell (Hull, Burn, flames, firelight), frame, gas cells, hangar, cars, Crowd (many small people who run, pull, jump), ropemesh(fine=True), rain, lightning, electric arcs. `shots_h1.py` + `shots_h2.py` -> `python3 mkshots.py` writes shots.py. Sound: `snd_hindenburg.py` (copy to snd.py), `score_h.py`, `voice_hindenburg.py`. Cover: `thumbshot.py`.
+- Lessons: never scale a mesh in its xform (shadows turn black); draw all random numbers for a person BEFORE any if, or the crowd jumps; keep captions (y 1400) off important text in the picture; everything fixed to a burning surface must burn with it.

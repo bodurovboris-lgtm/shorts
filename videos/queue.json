@@ -257,10 +257,12 @@
     "thumbnail": "videos/2027-01-02-2-thumb.jpg"
   },
   {
-    "date": "2027-01-03",
-    "slot": "14:00",
-    "title": "(Hindenburg)",
+    "date": "2027-01-02",
+    "slot": "extra",
+    "title": "Why the Hindenburg Burned in 34 Seconds 🔥",
     "uploaded": null,
-    "note": "SLOT TAKEN: made in the user's chat (asked 2027-01-02 12:27). The scheduled 20:37 run of 2027-01-02 has nothing to do: stop and tell the user so."
+    "note": "Finished. The user wants it public at once; Zapier throttled the upload on 2027-01-02 17:05-17:21. The user's chat retries it; other runs leave it alone. The 14:00 slot of 2027-01-03 is FREE again.",
+    "video": "videos/hindenburg.mp4",
+    "thumbnail": "videos/hindenburg-thumb.jpg"
   }
 ]
