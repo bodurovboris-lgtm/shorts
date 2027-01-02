@@ -61,7 +61,7 @@ Chosen 2027-01-02: many of Segment Zero's top videos went out 12:45-15:00 Sofia;
 1. Check videos/queue.json and published.md: one video per slot and date, never repeat a story.
 2. Copy to videos/<date>-1.mp4 (14:00) or -2.mp4 (23:00), plus .jpg (strong frame, 1080x1920). Add the queue entry. Commit, pull --rebase, push.
 3. Zapier YouTube upload_video: privacy_status private, category_id 27, made_for_kids false, default_language en, default_audio_language en, video and
-   thumbnail = https://raw.githubusercontent.com/bodurovboris-lgtm/shorts/main/videos/<file>. Check that channel_title is Barely Believable.
+   thumbnail = https://raw.githubusercontent.com/bodurovboris-lgtm/shorts/main/videos/<file>. Check that channel_title is Ruinspark or Barely Believable (the user is renaming it on 2027-01-02; channel id UCEAJWy-lgHBGK37EmTl2S_w).
    Do not pass publish_at there.
 3b. ALWAYS set a custom thumbnail (user's order, 2027-01-02): Zapier youtube_update_video_thumbnail with the video id and the raw URL of videos/<date>-N-thumb.jpg,
    then read videos.list snippet: "shortsAspectRatio" must be in thumbnails. How to make it: render one NEW still for it at 1080x1920 (`film.py still 1080 k:u` with a
@@ -80,3 +80,6 @@ Keep improving the engine: new sets and props that will be useful again go back 
 - `src/cz/shots_titanic.py`, `snd_titanic.py`, `voice_titanic.py`, `score_t.py` are the full second film (63 s, 22 shots). Copy them over shots.py / snd.py / voice.py as a starting point; they use `chern.py` (the first film's shots) and `sea.py` (ship, iceberg, ocean). TAGS and KEYW in `film.py` are film-specific: change them.
 - Now on by default: real shadows and reflections (`vis=3` in rt.cpp). `L_key` gives a light that does not show in the water.
 - Lessons: the night sky is now seamless behind the camera; check stills at the START and END of a shot, not only the middle (a key prop walked out of frame); a hand that holds something must be checked on several frames; keep carried objects clear of the legs; `job.py` renders in resumable chunks of under 10 minutes; people shots cost about 8 s per frame, sea shots 2.5-5 s.
+
+## Brand
+New channel name chosen by the user: **Ruinspark** (tagline: One small detail. One huge disaster.). Cover and profile picture in brand/, made by src/cz/brand.py and brand_txt.py.
