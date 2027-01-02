@@ -20,4 +20,4 @@
 - 2026-12-31 | The Ball Drop Exists Because of a BAN 🎆 (Times Square ball, 3D film style) | https://www.youtube.com/watch?v=e9jFBfPhXE4 (uploaded via Zapier, scheduled 2026-12-31 23:00 Sofia via Windsor)
 - 2027-01-01 | He Cooked Breakfast Over Niagara Falls 🍳 (Blondin, 3D film style) | https://www.youtube.com/watch?v=8OXxULNUaqg (scheduled 2027-01-01 19:00 Sofia, uploaded via Windsor)
 - 2027-01-01 | This Lost Dog Walked 2,500 Miles Home 🐕 (Bobbie, 3D film style) | https://www.youtube.com/watch?v=PErit0wU-fw (uploaded via Zapier, scheduled 2027-01-01 23:00 Sofia via Windsor)
-- 2027-01-02 | Why Chernobyl's OFF Switch Blew It Up ☢️ (Chernobyl, cinema style) | https://www.youtube.com/watch?v=gGwQLdrEO5E (uploaded via Zapier, scheduled 2027-01-02 14:00 Sofia)
+- 2027-01-02 | Why Chernobyl's OFF Switch Blew It Up ☢️ (Chernobyl, cinema style) | https://www.youtube.com/watch?v=6OhsbUt0rh0 (re-uploaded via Windsor as public on user request, about 11:36 Sofia; the user had deleted all earlier videos)
