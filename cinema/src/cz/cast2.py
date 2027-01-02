@@ -38,3 +38,9 @@ SPEC['KI']['detail']={};SPEC['MO'].pop('ex',None)
 if __name__=='__main__':
     for n in sys.argv[1:]:
         t=time.time();a=Actor(n,SPEC[n]);print(n,round(time.time()-t,1),len(a.P),len(a.F),a.legh,flush=True)
+if 'FS' in SPEC:
+    SPEC.update(
+     WF=sp('M1',seed=91,wear='shirt',cloth=dict(c=(.62,.62,.60)),tuck=1,pocket=0,leg='wool',legc=dict(c=(.018,.018,.022)),shoe=dict(c=(.02,.015,.012)),glasses=None,macro=dict(gender=1,age=.42,kid=.50,muscle=.44,weight=.44,race=(0,0,1)),detail={'nose/nose-hump':-.25,'head/head-oval':.2},skin=dict(age=.0,stub=0,red=.45,c=(.66,.44,.34)),iris=((.03,.06,.09),(.08,.14,.18)),brow_c=(3.,.1),beard=None,hair=dict(style='crop',c=(3.2,.12),top=.5,sides=.10,temple=.22,quiff=.25,sweep=.5,vol=.1)),
+     PW=sp('F1',seed=92,wear='knit',cloth=dict(c=(.035,.085,.075)),legc=dict(c=(.03,.035,.04)),shoe=dict(c=(.05,.03,.02)),macro=dict(gender=0,age=.56,muscle=.42,weight=.48,race=(0,0,1),cup=.3),skin=dict(age=.2),hair=dict(style='bob',n=90000,c=(2.2,.2),front=7.96,part=.15)),
+     PM=sp('M3',seed=93,wear='shirt',cloth=dict(c=(.66,.66,.65)),tuck=1,leg='wool',legc=dict(c=(.07,.06,.05)),shoe=dict(c=(.03,.02,.015)),suit=(.10,.085,.068),tie=(.09,.02,.02),glasses=None,macro=dict(gender=1,age=.72,muscle=.48,weight=.58,race=(0,0,1)),skin=dict(age=.55),brow_c=(2.,0),grey=.35,beard=None,hair=dict(style='crop',n=90000,c=(1.,0),top=.5,sides=.1,temple=.3,front=8.16,quiff=.2,sweep=.5,vol=.1)),
+     CP=sp('M3',seed=94,**_OF,cap=(.012,.014,.022),macro=dict(gender=1,age=.74,muscle=.5,weight=.58,race=(0,0,1)),detail={'chin/chin-width':.3,'nose/nose-scale-horiz':.2},skin=dict(age=.6,stub=.2),brow_c=(2.,0),grey=.3,beard=None,hair=dict(style='crop',n=90000,c=(1.,0),top=.4,sides=.1,temple=.25,front=8.16)))

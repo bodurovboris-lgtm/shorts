@@ -2,10 +2,13 @@ CUT=[0,2.7,5.6,7.85,9.15,11.9,15.5,18.9,22.0,25.0,26.6,28.9,30.7,32.6,34.4,36.6,
 exec(compile('\n'.join(open('/home/claude/cz/chern.py').read().split('\n')[1:]).split('\nSHOTS=')[0],'chern','exec'))
 exec(compile(open('/home/claude/cz/sea.py').read(),'sea','exec'))
 # ---------------------------------------------------------------- printed things
-SERIF='/usr/share/fonts/truetype/google-fonts/ofl/playfairdisplay/PlayfairDisplay[wght].ttf'
+SERIF='/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
 def sf(sz):
-    try:f=ImageFont.truetype(SERIF,sz);f.set_variation_by_axes([800]);return f
+    try:f=ImageFont.truetype(SERIF,sz)
     except Exception:return fnt(sz,800,90)
+    try:f.set_variation_by_axes([800])
+    except Exception:pass
+    return f
 def atlas2():
     q=Image.new('RGB',(AT,AT),(120,120,120));d=ImageDraw.Draw(q)
     d.rectangle((0,0,1024,1024),(176,128,52));d.ellipse((70,290,954,734),None,(70,44,12),12)          # brass tag
