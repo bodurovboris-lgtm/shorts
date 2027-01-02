@@ -245,14 +245,15 @@
       "Pripyat",
       "Shorts"
     ],
-    "uploaded": null,
-    "note": "being re-uploaded with the new sound from the user chat; other runs leave it alone"
+    "uploaded": "https://www.youtube.com/watch?v=6OhsbUt0rh0"
   },
   {
     "date": "2027-01-02",
     "slot": "23:00",
-    "title": "(Titanic locker key)",
-    "uploaded": null,
-    "note": "SLOT TAKEN: the user asked in chat on 2027-01-02 07:41 for this second video of the day to be made there and published at once. The scheduled 23:00 run of 2027-01-02 has nothing to do today: stop and tell the user so."
+    "title": "The Key That May Have Doomed the Titanic 🔑",
+    "uploaded": "https://www.youtube.com/watch?v=fV8b5Qyt6hE",
+    "note": "published at once on user request, 2027-01-02 about 12:20. The 23:00 slot of 2027-01-02 is used: the scheduled run has nothing to do today.",
+    "video": "videos/2027-01-02-2.mp4",
+    "thumbnail": "videos/2027-01-02-2.jpg"
   }
 ]

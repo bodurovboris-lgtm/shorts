@@ -12,7 +12,7 @@ class Shot:
     def draw(s,t,n,W,H,prev=None,clean=False):
         """t seconds inside the shot"""
         s.puf=[];s.stk=[];c=s.frame(t);ids=s.obj+sum([i.objs() for i in s.cast if getattr(i,'on',True)],[]);active(ids);cp=prev if prev is not None else c
-        g=dict(s.glob);setglobals(s.fov,H,**g);o,d,mv=render(c,cp,W,H,s.spp,n+1,s.ae,s.as_,s.taa,s.it)
+        g=dict(s.glob);setglobals(float(np.degrees(np.arctan(c[12]))*2),H,**g);o,d,mv=render(c,cp,W,H,s.spp,n+1,s.ae,s.as_,s.taa,s.it)
         o=np.ascontiguousarray(np.nan_to_num(o,nan=0,posinf=20,neginf=0),f32)
         q=puffarr(s.puf)
         if len(q):Rt.puffs(P(o),P(d),P(c),W,H,P(q),len(q),P(C(s.am)),P(C(s.pl)))
@@ -32,14 +32,14 @@ def grade(s,im,n,cap=None):
     im=im+np.random.default_rng(n).normal(0,.0075,(H_,W_,1)).astype(f32);return (np.clip(im,0,1)*255+.5).astype(np.uint8)
 exec(open('/home/claude/cz/shots.py').read())
 # ---- captions (established style: heavy condensed caps, key words in yellow)
-KEYW=set('pressed button exploded. Chernobyl. 1986. safety wrong. Dyatlov, charge, Akimov shift. Toptunov. 25. power collapses. unstable. 1:23, order. emergency stop. graphite feed 1,000 tons air. Firefighters glow, radiation. Shcherbina, Legasov. 5,000 Helicopters 36 Pripyat evacuated. 49,000 few days. never empty.'.split())
+KEYW=set('key doomed Titanic. 1912. Blair off hurry. pocket: nest locker. binoculars. none. moon. wind. glass, ice. 22 knots. 11:40 P.M. Fleet blacker night. Three bells. Iceberg, ahead! turn. minute. enough. tears gone. 1,500 die. sooner Enough argue. survived. 2007, 90,000 pounds.'.split())
 def chunks():
     o=[];cur=[]
     for i,(w,a,b) in enumerate(WD):
         cur.append((a,w));L_=sum(len(x[1])+1 for x in cur);nx=WD[i+1] if i+1<len(WD) else None
-        if nx is None or w[-1] in '.,:' or L_+len(nx[0])>16 or len(cur)==4:o.append([cur,b if b else (nx[1] if nx else 60.)]);cur=[]
+        if nx is None or w[-1] in '.,:!?' or L_+len(nx[0])>16 or len(cur)==4:o.append([cur,b if b else (nx[1] if nx else 63.)]);cur=[]
     for i,c in enumerate(o):
-        nx=o[i+1][0][0][0] if i+1<len(o) else 61.;c[1]=min(max(c[1]+.22,c[0][0][0]+.5),nx-.0) if nx-c[1]>.25 else nx
+        nx=o[i+1][0][0][0] if i+1<len(o) else 64.;c[1]=min(max(c[1]+.22,c[0][0][0]+.5),nx-.0) if nx-c[1]>.25 else nx
     return o
 CH_=chunks();_fc={}
 def fo(sz,w=900,wd=88):
@@ -65,7 +65,7 @@ def caption(im,T):
             d.text((cx,y),ws[j],(*col,al),font=fo(round(sz*k)),anchor='mm',stroke_width=7,stroke_fill=(8,8,10,al));sd.text((cx/2,y/2+3),ws[j],int(200*al/255),font=fo(sz//2),anchor='mm',stroke_width=7,stroke_fill=int(170*al/255));x+=wd[j]+sp
     h=cv2.resize(cv2.GaussianBlur(np.asarray(sh),(0,0),9),(W,H)).astype(np.float32)/255;im=im*(1-.45*h)[...,None];o=np.asarray(ov,np.float32)/255;a=o[...,3:];return im*(1-a)+o[...,:3]*a
 import math
-TAGS=[(4.35,8.9,'26 APRIL 1986','Chernobyl, Reactor 4 control room'),(9.75,12.75,'ANATOLY DYATLOV','Deputy chief engineer'),(13.15,15.0,'ALEXANDER AKIMOV','Shift leader'),(16.3,18.95,'LEONID TOPTUNOV','Senior reactor engineer'),(23.15,26.2,'1:23 AM','The order to shut down'),(29.3,33.3,'GRAPHITE TIPS','A flaw in the reactor design'),(41.55,43.45,'BORIS SHCHERBINA','Head of the state commission'),(43.75,45.85,'VALERY LEGASOV','Chemist, Kurchatov Institute'),(46.6,50.0,'27 APRIL 1986','Helicopter drops begin'),(50.6,53.7,'PRIPYAT','3 km from the reactor'),(57.15,59.8,'PRIPYAT TODAY','Inside the exclusion zone')]
+TAGS=[(3.0,5.45,'SOUTHAMPTON','9 April 1912'),(5.75,7.75,'DAVID BLAIR','Second officer'),(15.7,18.7,'14 APRIL 1912','North Atlantic'),(26.75,28.8,'FREDERICK FLEET','Lookout, age 24'),(48.4,52.9,'THE INQUIRY','What the lookout told them'),(60.7,62.6,'SOLD: \u00a390,000','At auction, 2007')]
 def tag(im,T):
     for a,b,big,sm in TAGS:
         if a<=T<b:
@@ -79,9 +79,10 @@ def render_shot(k,a=None,b=None,out=None):
     n0=round(SHOTS[k][0]*FPS);n1_=round(SHOTS[k][1]*FPS);out=out or f'seg/{k:02d}.mp4';a=0 if a is None else a;b=n1_-n0 if b is None else b
     if os.path.exists(out):return
     os.makedirs('seg',exist_ok=True);s=SHOTS[k][2]();Rt.newshot();prev=None;p=subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r {FPS} -i - -c:v libx264 -crf 13 -preset veryfast -threads 2 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 {out}.part.mp4'.split(),stdin=subprocess.PIPE);t0=time.time()
-    for i in range(-14,a-14):
+    pr=14 if a==0 else 10
+    for i in range(-14,a-pr):
         if a>0:s.puf=[];s.stk=[];prev=s.frame(max(0,i/FPS))
-    for i in range(a-14,b):
+    for i in range(a-pr,b):
         im,prev=s.draw(max(0,i/FPS),(n0+i)*3+50,W,H,prev)
         if i<a:continue
         T=(n0+i)/FPS;p.stdin.write(grade(s,im,n0+i,lambda x:tag(caption(x,T),T)).tobytes())

@@ -38,7 +38,7 @@ static bool sampL(V p,Rng&r,LS&s){int n=LT.size();if(!n)return false;float w[64]
  if(l.k==0){V q=l.c+l.u*(2*r()-1)+l.v*(2*r()-1)-p;s.t=len(q);s.d=q*(1/s.t);float c=-dot(s.d,l.n);if(c<=1e-4f)return false;s.L=l.L*(c*l.A/(s.t*s.t)/pr);}
  else{float z=2*r()-1,ph=2*PI*r(),x=sqrtf(max(0.f,1-z*z));V q=l.c+V(x*cosf(ph),x*sinf(ph),z)*(l.r*.95f)-p;s.t=len(q);s.d=q*(1/s.t);float sp=1;if(l.cs>0)sp=ss(l.ct,l.cs,-dot(s.d,l.n)*-1>0?dot(-s.d,l.n)*-1:dot(-s.d,l.n)),sp=ss(l.ct,l.cs,dot(-s.d,l.n));s.L=l.L*(sp*l.A/(s.t*s.t)/pr);s.t=max(.01f,s.t-l.r);}
  return true;}
-static V hitL(V o,V d,float tmax){V L(0);for(auto&l:LT){if(l.k==0){float c=-dot(d,l.n);if(c<=1e-4f)continue;float t=dot(o-l.c,l.n)/c;if(t<=1e-3f||t>=tmax)continue;V q=o+d*t-l.c;float a=dot(q,l.u)/dot(l.u,l.u),b=dot(q,l.v)/dot(l.v,l.v);if(fabsf(a)>1||fabsf(b)>1)continue;L+=l.L*(ss(1.f,.8f,fabsf(a))*ss(1.f,.8f,fabsf(b)));}else{V q=l.c-o;float b=dot(q,d);if(b<=0||b>tmax+l.r)continue;float d2=dot(q,q)-b*b;if(d2<l.r*l.r)L+=l.L;}}return L;}
+static V hitL(V o,V d,float tmax){V L(0);for(auto&l:LT){if(l.k==0){if(l.r>0)continue;float c=-dot(d,l.n);if(c<=1e-4f)continue;float t=dot(o-l.c,l.n)/c;if(t<=1e-3f||t>=tmax)continue;V q=o+d*t-l.c;float a=dot(q,l.u)/dot(l.u,l.u),b=dot(q,l.v)/dot(l.v,l.v);if(fabsf(a)>1||fabsf(b)>1)continue;L+=l.L*(ss(1.f,.8f,fabsf(a))*ss(1.f,.8f,fabsf(b)));}else{V q=l.c-o;float b=dot(q,d);if(b<=0||b>tmax+l.r)continue;float d2=dot(q,q)-b*b;if(d2<l.r*l.r)L+=l.L;}}return L;}
 static V hairCol(const Str&q){return V(max(.004f,expf(-q.sa.x*2.6f)*.42f),max(.004f,expf(-q.sa.y*2.6f)*.42f),max(.004f,expf(-q.sa.z*2.6f)*.42f));}
 // cheap shading of a secondary hit
 static V second(V o,V d,Rng&r,float tmin,V&hitn,float&dist,bool spec){Hit h=trace(o,d,tmin,G_[0],2);dist=h.t;V l0=spec?hitL(o,d,h.t):V(0);if(h.id<0)return (spec?sky(d):env(d))+l0;const Obj&M=OB[h.o];V p,n,al,em(0);
@@ -70,7 +70,7 @@ static int W=0,H=0;struct Buf{vector<V>E,S,C;vector<V>n;vector<float>z,nE,m1,m2;
 static void proj(const float*c,V p,float&x,float&y,float&z){V q=p-V(c[0],c[1],c[2]);z=dot(q,V(c[9],c[10],c[11]));float f=c[12];float k=(H*.5f)/(f*max(z,1e-4f));x=dot(q,V(c[3],c[4],c[5]))*k+W*.5f-.5f;y=H*.5f-dot(q,V(c[6],c[7],c[8]))*k-.5f;}
 static inline float lum(V a){return a.x*.3f+a.y*.55f+a.z*.15f;}
 extern "C"{
-int newobj(){OB.emplace_back();OB.back().on=true;memset(OB.back().sp,0,256);return OB.size()-1;}
+int newobj(){OB.emplace_back();OB.back().on=true;OB.back().vis=3;memset(OB.back().sp,0,256);return OB.size()-1;}
 void freeobj(int k){OB[k]=Obj();}
 void active(const int*a,int n){ACT.assign(a,a+n);}
 static void bounds(Obj&o){V lo(1e30f),hi(-1e30f);float e=0;if(o.hair)for(float r:o.HR)e=max(e,r);if(o.b.N.empty()){o.lo=o.hi=V(1e9f);return;}const Node&n=o.b.N[0];for(int i=0;i<8;i++)if(n.b[0][i]<1e29f)for(int k=0;k<3;k++){lo[k]=min(lo[k],n.b[k][i]);hi[k]=max(hi[k],n.b[k+3][i]);}if(o.rigid){V a(1e30f),b(-1e30f);for(int i=0;i<8;i++){V p=o.T.p(V(i&1?hi.x:lo.x,i&2?hi.y:lo.y,i&4?hi.z:lo.z));for(int k=0;k<3;k++){a[k]=min(a[k],p[k]);b[k]=max(b[k],p[k]);}}lo=a;hi=b;}o.lo=lo-V(.001f);o.hi=hi+V(.001f);}

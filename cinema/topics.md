@@ -1,7 +1,7 @@
 # Topics for "The Hidden Reason" (top = next). Ideas only: verify every fact first. Mark used ones [x] date.
 Claim a topic before you start: mark it [~] date slot, commit and push, so that the other daily run does not take it.
 - [x] 2027-01-02 Why Chernobyl's OFF switch blew it up
-- [~] 2027-01-02 23:00 (made in the user's chat; the scheduled 23:00 run of 2027-01-02 must stop, its slot is taken) Why Titanic's lookouts had no binoculars (the locker key that left the ship)
+- [x] 2027-01-02 23:00 (published from the user's chat; the scheduled 23:00 run of 2027-01-02 must stop, its slot is used) Why Titanic's lookouts had no binoculars (the locker key that left the ship)
 - [ ] Why Spitfire engines died in a dive (and the tiny ring that fixed it)
 - [ ] Why the Hindenburg burned in about half a minute
 - [ ] Why plane windows are round (the Comet disasters)

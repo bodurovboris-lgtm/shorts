@@ -53,7 +53,9 @@ class Mesh:
         s.add(X+np.array(c),tris(f),m,N)
     def tube(s,pts,r,m,n=8):X,N,A,F,_=tube(pts,r,0,n);s.add(X,F,m,N)
     def torus(s,c,R,r,m,n=48,k=10,ax='z',a0=0,a1=2*np.pi):
-        a=np.linspace(a0,a1,n);o=0*a;P_={'z':np.stack([np.cos(a),np.sin(a),o],1),'x':np.stack([o,np.cos(a),np.sin(a)],1),'y':np.stack([np.cos(a),o,np.sin(a)],1)}[ax]*R+np.array(c);X,N,A,F,_=tube(P_,r,0,k,False);s.add(X,F,m,N)
+        full=a1-a0>6.28;a=np.linspace(a0,a1,n,endpoint=not full);b=np.linspace(0,2*np.pi,k,endpoint=False);A_,B=np.meshgrid(a,b,indexing='ij');e={'z':(0,1,2),'x':(1,2,0),'y':(0,2,1)}[ax];X=np.zeros((n,k,3));N=np.zeros((n,k,3))
+        X[...,e[0]]=np.cos(A_)*(R+r*np.cos(B));X[...,e[1]]=np.sin(A_)*(R+r*np.cos(B));X[...,e[2]]=r*np.sin(B);N[...,e[0]]=np.cos(A_)*np.cos(B);N[...,e[1]]=np.sin(A_)*np.cos(B);N[...,e[2]]=np.sin(B)
+        I=np.arange(n*k).reshape(n,k);q=n if full else n-1;u=(np.arange(q)+1)%n;f=np.stack([I[:q],np.roll(I[:q],-1,1),np.roll(I[u],-1,1),I[u]],-1).reshape(-1,4);X=X.reshape(-1,3);N=N.reshape(-1,3);fn=np.cross(X[f[:,1]]-X[f[:,0]],X[f[:,3]]-X[f[:,0]]);fl=(fn*N[f[:,0]]).sum(1)<0;f[fl]=f[fl][:,::-1];s.add(X+np.array(c),tris(f),m,N)
     def extrude(s,poly,z0,z1,m,ax='x'):
         """polygon (a,b) extruded; ax x: poly in (z,y)"""
         p=np.array(poly,float);n=len(p);import cv2 as _c

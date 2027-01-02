@@ -71,3 +71,8 @@ Chosen 2027-01-02: many of Segment Zero's top videos went out 12:45-15:00 Sofia;
 7. If the slot time has passed, do not publish late: leave it private and tell the user.
 
 Keep improving the engine: new sets and props that will be useful again go back into cinema/src, with one line here.
+
+## Second example: Titanic (2027-01-02)
+- `src/cz/shots_titanic.py`, `snd_titanic.py`, `voice_titanic.py`, `score_t.py` are the full second film (63 s, 22 shots). Copy them over shots.py / snd.py / voice.py as a starting point; they use `chern.py` (the first film's shots) and `sea.py` (ship, iceberg, ocean). TAGS and KEYW in `film.py` are film-specific: change them.
+- Now on by default: real shadows and reflections (`vis=3` in rt.cpp). `L_key` gives a light that does not show in the water.
+- Lessons: the night sky is now seamless behind the camera; check stills at the START and END of a shot, not only the middle (a key prop walked out of frame); a hand that holds something must be checked on several frames; keep carried objects clear of the legs; `job.py` renders in resumable chunks of under 10 minutes; people shots cost about 8 s per frame, sea shots 2.5-5 s.
